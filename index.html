@@ -168,7 +168,7 @@ a{color:var(--flame)}
         <div class="box"><h3>Sign-up form is in: check and propose</h3><p class="hint">Check the type, time and weekly cap, then send to Tina.</p><div id="tBooked"></div></div>
       </div>
       <div>
-        <div class="box" style="display:none"><h3>Said yes: send the form link</h3><div id="tReplied"></div></div><div class="box"><h3>Invites sent</h3><p class="hint">Creators the invitations have gone to. Their replies are handled in Instagram.</p><div id="tInvited"></div></div>
+        <div class="box" style="display:none"><h3>Said yes: send the form link</h3><div id="tReplied"></div></div><div class="box" id="invSent"><h3>Invites sent</h3><p class="hint">Creators the invitations have gone to. Their replies are handled in Instagram.</p><div id="tInvited"></div></div>
         <div class="box"><h3>After the visit: drafts and posts</h3><p class="hint" id="postHint"></p><div id="tPost"></div></div>
         <div class="box"><h3>Facts still missing</h3><p class="hint">The campaign can't move on until these are filled in. They go into the messages creators get.</p><div id="tBlock"></div></div>
         <div class="box log"><h3>Recent activity</h3><div id="tLog"></div></div>
@@ -245,7 +245,7 @@ function layoutSteps(){const mv=(to,el)=>{if(el)$('#'+to).appendChild(el)},bx=id
   [...$('#v-messages').children].forEach(e=>mv('v-s2',e));
   $('#ph2').after($('#soBox'));const kp=$('#kpBox');kp.classList.remove('box');kp.style.cssText='border-top:1px solid var(--line);margin-top:14px;padding-top:12px';kp.querySelector('h3').outerHTML='<h4 style="margin:0 0 4px">Report a problem with the sign-up form or influencer sheet</h4>';$('#s2Box').appendChild(kp);
   const s4=$('#s4More');mv('v-s3',bx('tShort'));mv('v-s3',bx('tToInv'));mv('v-s3',s4);mv('v-s3',$('#addF'));
-  ['tReplied','tBooked','tTina','tConf'].forEach(i=>mv('v-s4',bx(i)));
+  mv('v-s3',$('#invSent'));['tReplied','tBooked','tTina','tConf'].forEach(i=>mv('v-s4',bx(i)));
   mv('v-s5',bx('tPost'));
   mv('v-all',$('#v-pipeline .tools'));mv('v-all',$('#board'));
   mv('v-s6',bx('tLog'))}
