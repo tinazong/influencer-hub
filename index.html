@@ -239,8 +239,8 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
   const posted=cr.filter(c=>c.stage==='posted').length,bk=cr.filter(c=>BOOKED.includes(c.stage)).length;
   $('#s7In').innerHTML=`<p>${bk} of ${slotTotal(k)} booked · ${posted} posted · ${cr.filter(c=>c.stage==='out').length} not going ahead.</p><div class="acts"><button type="button" data-act="status">${k.status==='done'?'Reopen campaign':'Mark campaign finished'}</button></div>`}
 function layoutSteps(){const mv=(to,el)=>{if(el)$('#'+to).appendChild(el)},bx=id=>{const e=$('#'+id);return e&&e.closest('.box')};
-  mv('flagWrap',$('#flagBox'));mv('flagWrap',$('#v-today details.box'));
-  mv('v-s1',bx('tBlock'));mv('v-s1',$('#rvBox'));$('#rvBox h3').textContent="Brief check";
+  mv('flagWrap',$('#flagBox'));
+  mv('v-s1',bx('tBlock'));mv('v-s1',$('#flagWrap'));mv('v-s1',$('#rvBox'));$('#rvBox h3').textContent="Brief check";
   for(let n=2;n<=6;n++){const host=$('#v-s'+n);if(!host||$('#rvBox'+n))continue;const d=document.createElement('div');d.className='box';d.id='rvBox'+n;d.hidden=true;d.style.borderColor='var(--wa)';d.innerHTML=`<h3>Suggestions for this step</h3><p class="hint">Suggestions only: nothing changes by itself. If you agree, make the change yourself and press <b>Updated</b>; otherwise press <b>Dismiss</b>.</p><div id="rvList${n}"></div>`;host.insertBefore(d,host.children[1]||null)}mv('v-s1',$('#chF'));mv('v-s1',$('#sIntake')&&$('#sIntake').closest('details'));
   [...$('#v-messages').children].forEach(e=>mv('v-s2',e));
   $('#ph2').after($('#soBox'));const kp=$('#kpBox');kp.classList.remove('box');kp.style.cssText='border-top:1px solid var(--line);margin-top:14px;padding-top:12px';kp.querySelector('h3').outerHTML='<h4 style="margin:0 0 4px">Report a problem with the sign-up form or influencer sheet</h4>';$('#s2Box').appendChild(kp);
