@@ -459,7 +459,7 @@ function render(){const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.dis
   if(v==='home'){$('#v-home').classList.add('on');renderHome()}
   if(v==='new')$('#v-new').classList.add('on');if(v==='team'){$('#v-team').classList.add('on');renderTeam()}$('#teamLink').hidden=!(S.owner||S.viewAs)||!!S.viewAs;
   if(v==='camp'){$('#v-'+S.tab).classList.add('on');for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===S.tab);
-    renderTop();renderToday();renderSignoff();renderBoard();renderMsgs();renderSetup();renderPages()}
+    renderTop();renderToday();renderSignoff();renderBoard();renderMsgs();renderSetup();renderPages();renderStep5()}
   if(v!=='camp')$('#stepBar').hidden=true;else renderSteps();
   drawer()}
 function openCamp(cid){S.tab=null;if(logUn){logUn();logUn=null}if(chUn){chUn();chUn=null}S.cur=cid;S.log=[];S.ch=[];S.q='';$('#q').value='';S.open=null;
