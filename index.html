@@ -178,7 +178,7 @@ a{color:var(--flame)}
   <section class="view" id="v-pipeline">
     <div class="tools"><input id="q" placeholder="Search @handle or name" style="max-width:280px" aria-label="Search creators"></div>
     <div class="board" id="board"></div>
-    <form class="box" id="addF" style="max-width:560px"><h3>Add creators</h3><p class="hint">One per line: @handle, then follower count if you have it (e.g. "@sydneyeats 12.5k"). Added creators are invited from here — the hub records them as invited.</p><textarea id="addT" aria-label="Creators to add"></textarea><div class="acts"><button class="pri">Add as invited</button></div></form>
+    <form class="box" id="addF" style="max-width:560px"><h3>Add creators</h3><p class="hint">One per line: @handle, then follower count if you have it (e.g. "@sydneyeats 12.5k"). They go on the list as <b>Approved: send invite</b>. The sender messages them — nothing is sent from this box.</p><textarea id="addT" aria-label="Creators to add"></textarea><div class="acts"><button class="pri">Add to the send list</button></div></form>
   </section>
   <section class="view" id="v-messages">
     <div class="box"><h3>1. Invite (first DM)</h3><div class="tpl" id="mInvite"></div><div class="acts"><button class="pri" data-copy="mInvite">Copy</button></div></div>
@@ -561,7 +561,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(S.viewAs){toa
       await db.collection(`campaigns/${S.cur}/log`).add({h:'',text:'requested a brief change: '+t.slice(0,80),by:S.me||'',at:Date.now()});$('#chT').value='';toast('Change submitted. Someone updates the kit by hand.')}catch{toast('Could not submit.')}}
   if(f==='addF'){if(!db||!S.cur)return;const rs=lines($('#addT').value).map(l=>{const m=/@?([a-z0-9._]{1,30})(?:[\s,;|]+([\d.,]+)\s*(k|m)?)?/i.exec(l);if(!m)return null;let n=parseFloat((m[2]||'').replace(/,/g,''))||0;if(m[3])n*=m[3].toLowerCase()==='k'?1e3:1e6;return{h:m[1].toLowerCase(),n:Math.round(n)}}).filter(Boolean);
     const fresh=rs.filter((r,i)=>!byId(S.cur,r.h)&&rs.findIndex(x=>x.h===r.h)===i);if(!fresh.length){toast(rs.length?'They are all on the list already.':'Enter at least one @handle.');return}
-    try{for(const r of fresh)await db.doc(`campaigns/${S.cur}/creators/${r.h}`).set({h:'@'+r.h,followers:r.n,stage:'invited',at:Date.now(),by:S.me||''});
+    try{for(const r of fresh)await db.doc(`campaigns/${S.cur}/creators/${r.h}`).set({h:'@'+r.h,followers:r.n,stage:'to_invite',at:Date.now(),by:S.me||''});
       await db.collection(`campaigns/${S.cur}/log`).add({h:'',text:`added ${fresh.length} creator${fresh.length>1?'s':''}`,by:S.me||'',at:Date.now()});$('#addT').value='';toast(`Added ${fresh.length}.`)}catch{toast('Could not add all of them.')}}});
 $('#q').addEventListener('input',e=>{S.q=e.target.value;renderBoard()});
 $('#mPick').addEventListener('change',()=>{const k=C();$('#mConf').textContent=fill(k.tpl?.confirm,k,byId(S.cur,$('#mPick').value))});
