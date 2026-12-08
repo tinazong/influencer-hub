@@ -318,6 +318,16 @@
     return new Document(this.path + '/' + id);
   };
 
+
+  Collection.prototype.add = async function (obj) {
+    var m = mapPath(this.path);
+    var id = obj && obj.id ? String(obj.id) : uuid();
+    var row = { id: id, data: obj || {} };
+    if (m.campaignId) row.campaign_id = m.campaignId;
+    var res = await rest(m.table, { method: 'POST', body: [row], prefer: 'return=representation' });
+    return { id: (res && res[0] && res[0].id) || id };
+  };
+
   Collection.prototype.rows = async function () {
     var m = mapPath(this.path);
     var q = ['select=*'];
