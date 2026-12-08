@@ -1,0 +1,480 @@
+/*
+ * Supabase adapter for the Influencer Hub.
+ *
+ * The hub was written against a Firestore-shaped API (claude.use('db')). This file
+ * provides the same small surface on top of Supabase, so the UI code stays untouched:
+ *
+ *   db.collection('campaigns').onSnapshot(cb)
+ *   db.collection('campaigns').doc(id).update({...})
+ *   db.collection('campaigns/<id>/creators').onSnapshot(cb)
+ *   db.doc('settings/access').set({...})
+ *   user.id() / user.isOwner() / user.can() / user.profiles(ids)
+ *
+ * Updates go through the hub_update() SQL function so two people editing different
+ * fields of the same document do not overwrite each other.
+ *
+ * Live updates: short polling, paused while the tab is hidden. Realtime websockets
+ * replace this before staff onboarding — polling is deliberately the boring choice
+ * for launch night.
+ */
+(function () {
+  'use strict';
+
+  var CFG = {
+    url: 'https://dmbpbhdyoxfiayongnqt.supabase.co',
+    key: 'sb_publishable_llWQOvJjXGt1l_G4DvlKwg_OISY6ZpZ',
+  };
+
+  var SESSION_KEY = 'hub.session.v1';
+  var POLL_MS = 15000;
+
+  var session = null;
+
+  // ---------- low level ----------
+
+  function enc(v) {
+    return encodeURIComponent(String(v));
+  }
+
+  function readSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeSession(s) {
+    session = s;
+    try {
+      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch (e) {}
+  }
+
+  async function authPost(path, body) {
+    var res = await fetch(CFG.url + '/auth/v1/' + path, {
+      method: 'POST',
+      headers: { apikey: CFG.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    var json = {};
+    try {
+      json = await res.json();
+    } catch (e) {}
+    if (!res.ok) {
+      throw new Error(json.error_description || json.msg || json.message || 'Sign-in failed');
+    }
+    return json;
+  }
+
+  function adoptAuth(json) {
+    var s = {
+      access_token: json.access_token,
+      refresh_token: json.refresh_token,
+      expires_at: Date.now() + (json.expires_in || 3600) * 1000 - 60000,
+      user: json.user || (session && session.user) || null,
+    };
+    writeSession(s);
+    return s;
+  }
+
+  async function ensureSession() {
+    if (!session) session = readSession();
+    if (!session) return null;
+    if (session.expires_at && Date.now() < session.expires_at) return session;
+    try {
+      var refreshed = await authPost('token?grant_type=refresh_token', {
+        refresh_token: session.refresh_token,
+      });
+      if (!refreshed.user && session.user) refreshed.user = session.user;
+      return adoptAuth(refreshed);
+    } catch (e) {
+      writeSession(null);
+      return null;
+    }
+  }
+
+  async function rest(path, opts) {
+    opts = opts || {};
+    var s = await ensureSession();
+    var headers = {
+      apikey: CFG.key,
+      Authorization: 'Bearer ' + ((s && s.access_token) || CFG.key),
+      'Content-Type': 'application/json',
+    };
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    var res = await fetch(CFG.url + '/rest/v1/' + path, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    });
+    if (!res.ok) {
+      var text = await res.text().catch(function () {
+        return '';
+      });
+      throw new Error('Database error ' + res.status + ': ' + text.slice(0, 240));
+    }
+    var out = await res.text();
+    return out ? JSON.parse(out) : null;
+  }
+
+  // ---------- path mapping ----------
+
+  var SUBCOLLECTIONS = {
+    creators: 'campaign_creators',
+    log: 'campaign_log',
+    changes: 'campaign_changes',
+  };
+
+  var ORDER_COLUMNS = { at: 'at_ms' };
+
+  function mapPath(path) {
+    var seg = String(path).split('/');
+    if (seg[0] === 'campaigns' && seg.length === 4 && SUBCOLLECTIONS[seg[2]]) {
+      return {
+        table: SUBCOLLECTIONS[seg[2]],
+        campaignId: seg[1],
+        filter: 'campaign_id=eq.' + enc(seg[1]),
+        id: seg[3],
+      };
+    }
+    if (seg[0] === 'campaigns' && seg.length === 3 && SUBCOLLECTIONS[seg[2]]) {
+      return {
+        table: SUBCOLLECTIONS[seg[2]],
+        campaignId: seg[1],
+        filter: 'campaign_id=eq.' + enc(seg[1]),
+      };
+    }
+    if (seg.length === 2) return { table: seg[0], id: seg[1] };
+    return { table: seg[0] };
+  }
+
+  function uuid() {
+    if (crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function wrapRow(row) {
+    return {
+      id: row.id,
+      data: function () {
+        return row.data || {};
+      },
+    };
+  }
+
+  // ---------- references ----------
+
+  function Collection(path, opts) {
+    this.path = path;
+    this.opts = opts || {};
+  }
+
+  Collection.prototype.orderBy = function (field, dir) {
+    return new Collection(this.path, {
+      order: ORDER_COLUMNS[field] || field,
+      dir: dir === 'desc' ? 'desc' : 'asc',
+      limit: this.opts.limit,
+    });
+  };
+
+  Collection.prototype.limit = function (n) {
+    return new Collection(this.path, {
+      order: this.opts.order,
+      dir: this.opts.dir,
+      limit: n,
+    });
+  };
+
+  Collection.prototype.doc = function (id) {
+    return new Document(this.path + '/' + id);
+  };
+
+  Collection.prototype.rows = async function () {
+    var m = mapPath(this.path);
+    var q = ['select=*'];
+    if (m.filter) q.push(m.filter);
+    if (this.opts.order) q.push('order=' + enc(this.opts.order) + '.' + (this.opts.dir || 'asc'));
+    if (this.opts.limit) q.push('limit=' + this.opts.limit);
+    return (await rest(m.table + '?' + q.join('&'))) || [];
+  };
+
+  Collection.prototype.onSnapshot = function (cb, onErr) {
+    var self = this;
+    var stopped = false;
+    var timer = null;
+    var last = '';
+
+    async function tick() {
+      if (stopped) return;
+      if (typeof document !== 'undefined' && document.hidden) return; // no egress while hidden
+      try {
+        var rows = await self.rows();
+        if (stopped) return;
+        var sig = JSON.stringify(rows);
+        if (sig !== last) {
+          last = sig;
+          cb({ docs: rows.map(wrapRow), metadata: { fromCache: false } });
+        }
+      } catch (e) {
+        if (!stopped && onErr) onErr(e);
+      }
+    }
+
+    async function add(obj) {
+      var m = mapPath(self.path);
+      var row = { id: obj.id && !m.campaignId ? obj.id : uuid(), data: obj };
+      if (m.campaignId) row.campaign_id = m.campaignId;
+      var res = await rest(m.table, {
+        method: 'POST',
+        body: [row],
+        prefer: 'return=representation',
+      });
+      if (onErr) tick();
+      return { id: (res && res[0] && res[0].id) || row.id };
+    }
+
+    tick();
+    timer = setInterval(tick, POLL_MS);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) tick();
+      });
+    }
+
+    var snap = function () {
+      stopped = true;
+      if (timer) clearInterval(timer);
+    };
+    snap.add = add;
+    snap.stop = snap;
+    return snap;
+  };
+
+  function Document(path) {
+    this.path = path;
+  }
+
+  Document.prototype.get = async function () {
+    var m = mapPath(this.path);
+    if (!m.id) throw new Error('Not a document path: ' + this.path);
+    var q = ['select=*', 'id=eq.' + enc(m.id)];
+    if (m.filter) q.push(m.filter);
+    q.push('limit=1');
+    var rows = await rest(m.table + '?' + q.join('&'));
+    var row = rows && rows[0];
+    return {
+      id: m.id,
+      exists: !!row,
+      data: function () {
+        return row ? row.data : undefined;
+      },
+    };
+  };
+
+  Document.prototype.onSnapshot = function (cb, onErr) {
+    var self = this;
+    var stopped = false;
+    var timer = null;
+    var last = '';
+
+    async function tick() {
+      if (stopped) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
+      try {
+        var snap = await self.get();
+        if (stopped) return;
+        var sig = JSON.stringify(snap.data());
+        if (sig !== last) {
+          last = sig;
+          cb(snap);
+        }
+      } catch (e) {
+        if (!stopped && onErr) onErr(e);
+      }
+    }
+
+    tick();
+    timer = setInterval(tick, POLL_MS);
+    return function () {
+      stopped = true;
+      if (timer) clearInterval(timer);
+    };
+  };
+
+  Document.prototype.set = async function (obj) {
+    var m = mapPath(this.path);
+    if (!m.id) throw new Error('Not a document path: ' + this.path);
+    var current = await this.get();
+    if (current.exists) return this.update(obj);
+    var row = { id: m.id, data: obj };
+    if (m.campaignId) row.campaign_id = m.campaignId;
+    await rest(m.table, { method: 'POST', body: [row], prefer: 'return=minimal' });
+    return true;
+  };
+
+  Document.prototype.update = async function (patch) {
+    var m = mapPath(this.path);
+    if (!m.id) throw new Error('Not a document path: ' + this.path);
+    await rest('rpc/hub_update', {
+      method: 'POST',
+      body: {
+        p_table: m.table,
+        p_id: m.id,
+        p_patch: patch,
+        p_campaign: m.campaignId || null,
+      },
+    });
+    return true;
+  };
+
+  // ---------- identity ----------
+
+  var user = {
+    id: function () {
+      return session && session.user ? session.user.id : null;
+    },
+    email: function () {
+      return session && session.user ? session.user.email : null;
+    },
+    isOwner: async function () {
+      var s = await ensureSession();
+      if (!s || !s.user) return false;
+      var rows = await rest('staff?select=role&user_id=eq.' + enc(s.user.id) + '&limit=1');
+      return !!(rows && rows[0] && rows[0].role === 'owner');
+    },
+    can: async function () {
+      return true;
+    },
+    profiles: async function (ids) {
+      var clean = (ids || []).filter(Boolean);
+      if (!clean.length) return {};
+      var list = clean.map(enc).join(',');
+      var rows = await rest('people?select=*&id=in.(' + list + ')');
+      var out = {};
+      (rows || []).forEach(function (r) {
+        out[r.id] = { name: (r.data && r.data.name) || '', email: (r.data && r.data.email) || '' };
+      });
+      return out;
+    },
+  };
+
+  // ---------- sign-in UI ----------
+
+  function overlay() {
+    var wrap = document.createElement('div');
+    wrap.id = 'hubLogin';
+    wrap.style.cssText =
+      'position:fixed;inset:0;z-index:99998;background:#f4f1ea;display:flex;align-items:center;justify-content:center;padding:24px;font:15px/1.5 Inter,system-ui,sans-serif;color:#111';
+    wrap.innerHTML =
+      '<form style="width:100%;max-width:380px;background:#fff;border:1.5px solid #111;border-radius:14px;padding:26px;box-shadow:6px 6px 0 #111">' +
+      '<h1 style="margin:0 0 4px;font:800 22px/1.2 Archivo,system-ui,sans-serif">Influencer Hub</h1>' +
+      '<p style="margin:0 0 18px;color:#666">Sign in to continue.</p>' +
+      '<label style="display:block;font:600 12px/1.4 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px">Email</label>' +
+      '<input name="email" type="email" required autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #111;border-radius:9px;font:15px Inter,sans-serif;margin:0 0 14px">' +
+      '<label style="display:block;font:600 12px/1.4 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px">Password</label>' +
+      '<input name="password" type="password" required autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1.5px solid #111;border-radius:9px;font:15px Inter,sans-serif;margin:0 0 6px">' +
+      '<p data-err style="margin:6px 0 12px;color:#b3261e;font-size:13px;min-height:18px"></p>' +
+      '<button type="submit" style="width:100%;padding:12px;border:0;border-radius:9px;background:#111;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer">Sign in</button>' +
+      '<p style="margin:14px 0 0;color:#888;font-size:12px">No account yet? Ask Tina to add you.</p>' +
+      '</form>';
+    return wrap;
+  }
+
+  async function signIn(email, password) {
+    var json = await authPost('token?grant_type=password', { email: email, password: password });
+    if (!json.user && json.access_token) {
+      var payload = json.access_token.split('.')[1];
+      json.user = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+      json.user.id = json.user.sub;
+    }
+    adoptAuth(json);
+    return session;
+  }
+
+  async function ensureSignedIn() {
+    var s = await ensureSession();
+    if (s) return s;
+
+    await new Promise(function (resolve) {
+      var el = overlay();
+      document.body.appendChild(el);
+      var form = el.querySelector('form');
+      var err = el.querySelector('[data-err]');
+      var btn = el.querySelector('button');
+      form.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        err.textContent = '';
+        btn.disabled = true;
+        btn.textContent = 'Signing in…';
+        try {
+          await signIn(form.email.value.trim(), form.password.value);
+          el.remove();
+          resolve();
+        } catch (e) {
+          err.textContent = e.message || 'Could not sign in.';
+          btn.disabled = false;
+          btn.textContent = 'Sign in';
+        }
+      });
+      form.email.focus();
+    });
+    return session;
+  }
+
+  // Register the person on first sign-in so the team list is not empty.
+  async function ensurePerson() {
+    var s = await ensureSession();
+    if (!s || !s.user) return;
+    var rows = await rest('people?select=id&id=eq.' + enc(s.user.id) + '&limit=1');
+    if (rows && rows.length) return;
+    await rest('people', {
+      method: 'POST',
+      body: [
+        {
+          id: s.user.id,
+          data: { name: s.user.email, email: s.user.email, seen: Date.now() },
+        },
+      ],
+      prefer: 'return=minimal',
+    });
+  }
+
+  // ---------- public ----------
+
+  window.Hub = {
+    ready: async function () {
+      if (!CFG.url || CFG.url.indexOf('__') === 0) {
+        throw new Error('Supabase is not configured yet.');
+      }
+      await ensureSignedIn();
+      try {
+        await rest('rpc/hub_bootstrap', { method: 'POST', body: {} });
+      } catch (e) {
+        // Not fatal: the owner row may already exist, or the project may not have
+        // the bootstrap function yet.
+      }
+      await ensurePerson();
+      return {
+        db: {
+          collection: function (p) {
+            return new Collection(p);
+          },
+          doc: function (p) {
+            return new Document(p);
+          },
+        },
+        user: user,
+        sample: null, // wired to DeepSeek in the next step
+        cm: null, // Claude comments replaced by in-hub notifications
+      };
+    },
+    signOut: function () {
+      writeSession(null);
+      location.reload();
+    },
+    pollMs: POLL_MS,
+  };
+})();

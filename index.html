@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Influencer Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a busy kitchen pass: brisk, practical, no fluff.
+   IDEA: the docket rail: each campaign is a rail, each creator an order docket moving down the line to "posted".
+   PICTURE: the slots a brief asks for, as plates to fill, above a week rail that shows the booking cap.
+   COLOUR and TYPE: charcoal band, paper dockets, one flame accent; Archivo for headings, Inter for text.
+   LAYOUT: band with title + plates/weeks, tab row, the working view; a drawer on the right for one creator. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#141211);--paper:light-dark(#fff,#201d1b);--ink:light-dark(#1c1a19,#f2ede7);--mute:light-dark(#6b645e,#a89f96);--line:light-dark(#e2dbd2,#38322e);--coal:#1c1a19;--flame:#e2471b;--fl2:light-dark(#fdebe3,#3b1c12);--ok:light-dark(#1d7647,#63cf92);--okb:light-dark(#e5f3ea,#16301f);--wa:light-dark(#9a5700,#f1b25b);--wab:light-dark(#fff2da,#3a2b11)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px;font-weight:700}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.top{background:var(--coal);color:#f6f1ea}
+.top a{color:#ffb79f}
+.crumb{font-size:14px;margin-bottom:10px;color:#b5aca2}
+.top .sub{color:#c9c0b6;margin:8px 0 0;max-width:75ch}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:14px;color:#c9c0b6}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap;background:#2e2a27;color:#f6f1ea}
+.dot{width:8px;height:8px;border-radius:50%;background:#888}.dot.on{background:#5fd08f}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);margin-top:24px}
+.lab{font-size:13px;color:#b5aca2;margin:0 0 8px}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.plate{background:#262220;border:2px dashed #4a433e;border-radius:14px;padding:12px;min-height:110px;display:flex;flex-direction:column;justify-content:space-between}
+.plate.full{border:2px solid var(--flame);background:#2d211c}.plate.pend{border-color:#a08a5a}
+.plate b{font-family:Archivo;font-size:13px;color:#b5aca2;font-weight:700}
+.plate .h{font-weight:600;font-size:15px;overflow-wrap:anywhere}.plate small{color:#b5aca2;font-size:13px}
+.weeks{display:grid;gap:8px}
+.wk{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.6em;gap:10px;align-items:center;background:#262220;border-radius:10px;padding:8px 10px}
+.wk.over{outline:2px solid var(--flame)}.wk .n{text-align:right;font-weight:700;white-space:nowrap}.wk.over .n{color:#ff8a63}
+.wk .d{font-size:13px;color:#c9c0b6}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;border-radius:6px;padding:2px 8px;background:#3a3430;color:#f2ede7;border:0;cursor:pointer;font-family:inherit;min-height:28px}
+.chip.lk{background:var(--flame);color:#fff}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav button{flex:none;padding:14px 14px 12px;color:var(--mute);font-weight:600;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;min-height:48px}
+nav button.on{color:var(--ink);border-color:var(--flame)}
+.ct{background:var(--flame);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:6px}
+main{max-width:1240px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:20px}
+.box>h3{margin-bottom:4px}.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.row .m{flex:1 1 200px}.row .m div{font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+button,.btn{font:600 14px Inter,sans-serif;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri,.btn.pri{background:var(--flame);border-color:var(--flame);color:#fff}button.okb{background:var(--ok);border-color:var(--ok);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+.steps{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:4px}.st{flex:1 0 120px;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 10px;font-size:13px;color:#cfc6bd;background:rgba(255,255,255,.04)}
+.st b{display:block;color:#f6f1ea;font-size:14px}.st i{font-style:normal;display:inline-block;margin-top:3px;font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;background:rgba(255,255,255,.12);color:#f6f1ea}
+.st.on{border-color:var(--flame);background:rgba(226,71,27,.18)}.st.on i{background:var(--flame)}.st.dn{opacity:.55}.st.dn b:before{content:"✓ "}
+.st{text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;min-height:0}.st:hover{border-color:#f6f1ea}.st.vw{outline:2px solid #f6f1ea;outline-offset:1px}
+.stepnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.stepnav button{min-height:36px}
+.pagehead{margin:0 0 12px}.pagehead h2{margin:0;font-size:22px}.pagehead p{margin:2px 0 0;color:var(--mute)}
+.stepnow{margin-top:8px;font-size:14px;color:#e9e1d8}.stepnow button{margin-left:8px}
+.so{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.so>div{border:1px solid var(--line);border-radius:10px;padding:12px}.so>div.ok{border-color:var(--ok);background:var(--okb)}.so h4{margin:0 0 2px;font-size:15px}.so ul{margin:8px 0;padding-left:18px;font-size:14px}.so .who2{font-size:13px;color:var(--mute)}
+.box.locked{opacity:.55}.box.locked .tpl{filter:grayscale(1)}.lockTag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;margin-left:8px;background:var(--wab);color:var(--wa);vertical-align:middle}.okTag{background:var(--okb);color:var(--ok)}
+.warn{background:var(--wab);color:var(--wa);border-radius:8px;padding:6px 10px;font-size:13px;margin-top:6px}
+.camps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.camp{text-align:left;display:block;text-decoration:none;width:100%;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--flame);border-radius:12px;padding:16px;cursor:pointer;font:inherit;color:inherit}
+.camp:hover{border-color:var(--flame)}.camp.done{border-top-color:var(--line);opacity:.75}
+.camp small{display:block;color:var(--mute);font-size:13px}.camp h3{margin:4px 0 8px}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 6px}.meter i{display:block;height:100%;background:var(--flame)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity}
+.col{flex:0 0 250px;scroll-snap-align:start;background:light-dark(#ebe6df,#1b1817);border-radius:12px;padding:10px}
+.col h3{font-size:14px;display:flex;justify-content:space-between;margin:2px 4px 10px}
+.dk{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-top:3px dotted var(--line);border-radius:6px 6px 10px 10px;padding:9px 10px;margin-bottom:8px;cursor:pointer;font:inherit;color:inherit}
+.dk:hover{border-color:var(--flame)}.dk b{display:block;font-weight:600;overflow-wrap:anywhere}.dk span{font-size:13px;color:var(--mute);display:block}
+.dk.fl{border-left:4px solid var(--wa)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+input,select,textarea{font:16px Inter,sans-serif;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+textarea{min-height:84px;resize:vertical}textarea.tall{min-height:220px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.tpl{white-space:pre-wrap;background:light-dark(#faf8f5,#191615);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px;max-height:420px;overflow:auto}
+.shade{position:fixed;inset:0;background:#0008;z-index:20;display:none}.shade.on{display:block}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--paper);z-index:21;transform:translateX(105%);transition:transform .22s;overflow-y:auto;padding:20px;box-shadow:-10px 0 40px #0004}
+aside.on{transform:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.log{font-size:14px}.log .row{padding:7px 0}.log time{color:var(--mute);font-size:13px;white-space:nowrap}
+.stg{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--fl2);color:var(--flame);white-space:nowrap}
+.stg.g{background:var(--okb);color:var(--ok)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--coal);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}.toast.on{opacity:1}
+ul.rules{margin:0;padding-left:20px}ul.rules li{margin:6px 0}
+a{color:var(--flame)}
+.sec{font-family:Archivo;font-size:15px;font-weight:800;margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){aside,.toast{transition:none}}
+@media(max-width:860px){.grid2,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.wk{grid-template-columns:6em minmax(0,1fr) 4em}.f2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="crumb" id="crumb"></div>
+  <h1 id="title">Influencer hub</h1>
+  <p class="sub" id="sub">Every influencer campaign in one place. Staff run the campaigns; Tina approves every booking before it's confirmed.</p>
+  <div class="who"><span class="pill"><span class="dot" id="liveDot"></span><span id="liveTxt">Connecting…</span></span><span id="whoTxt"></span></div><div id="viewBar" hidden style="margin:8px 0;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b id="viewTxt"></b><button type="button" data-act="exitview">Back to my view</button></div>
+  <div class="who" id="kitBar" hidden></div>
+  <div id="stepBar" hidden></div>
+  <div class="grid2" id="topGrid" hidden>
+    <div><p class="lab">Creators the brief asks for</p><div class="plates" id="plates"></div></div>
+    <div><p class="lab" id="capLab">Bookings by week</p><div class="weeks" id="weeks"></div></div>
+  </div>
+</header>
+<nav id="tabs" hidden>
+  <button data-tab="today">To do<span class="ct" id="ctToday" hidden></span></button>
+  <button data-tab="pipeline">All creators</button>
+  <button data-tab="messages">Messages</button>
+  <button data-tab="setup">Brief and setup</button>
+</nav>
+<main class="band">
+  <section id="flagWrap" hidden></section>
+  <section class="view" id="v-s1"><div class="pagehead" id="ph1"></div><div class="box" id="s1Box"><h3>The brief</h3><p class="hint" id="s1Meta"></p><div class="tpl" id="s1Brief"></div></div></section>
+  <section class="view" id="v-s2"><div class="pagehead" id="ph2"></div><div class="box" id="s2Box"><h3>Campaign kit</h3><div id="s2Kit"></div></div></section>
+  <section class="view" id="v-s3"><div class="pagehead" id="ph3"></div><div class="box" id="s4More"><h3>Need more creators?</h3><div id="s4MoreIn"></div></div></section>
+  <section class="view" id="v-s4"><div class="pagehead" id="ph4"></div></section>
+  <section class="view" id="v-s5"><div class="pagehead" id="ph5"></div></section>
+  <section class="view" id="v-s6"><div class="pagehead" id="ph6"></div><div class="box" id="s7Box"><h3>Wrap-up</h3><div id="s7In"></div></div></section>
+  <section class="view" id="v-all"><div class="pagehead"><h2>All creators</h2><p>Every creator in this campaign, by stage. Click one to open it.</p></div></section>
+  <section class="view" id="v-home">
+    <div class="box" id="ownerQ" hidden><h3>Needs you</h3><p class="hint">New briefs, red flags, shortlists and bookings waiting for your OK, across every campaign.</p><div id="hNeeds"></div><div id="hQueue"></div></div>
+    <div class="tools"><a class="btn pri" href="#new">New campaign</a><a class="btn" href="#team" id="teamLink" hidden>Team access</a><label style="margin:0;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mine" style="width:auto"> Only campaigns I run</label></div>
+    <div class="camps" id="camps"></div>
+  </section>
+  <section class="view" id="v-team"><div class="box"><h3>Team access</h3><p class="hint">Choose what each person sees. Everyone always sees the campaigns they started or run. People appear here after they open the hub once. This hides campaigns on the page for your team; it is not a lock against someone determined to dig into the data.</p><div id="teamList"></div></div><p><a href="#">← All campaigns</a></p></section>
+  <section class="view" id="v-new">
+    <div class="tools"><button type="button" class="pri" data-mode="form" id="mdForm">Fill in the brief form</button><button type="button" data-mode="paste" id="mdPaste">I already have a brief</button></div>
+    <form class="box" id="iForm"><h3>1. Fill in the brief</h3><p class="hint">Fill what you know and leave the rest blank. Blank = not part of this campaign. Write TBC if it applies but isn't decided yet. Simple campaign? Part A and B are enough. Your answers are kept on this device until you create the campaign.</p>
+      <label for="iClient">Client</label><select id="iClient"><option value="">New client</option></select><p class="hint" id="iClientNote" style="margin-top:4px">Pick a client we've worked with before and their usual details fill in. Change anything that's different this time.</p>
+      <div id="iFields"></div><datalist id="redeemOpts"><option value="Just come in: the credit is applied at the venue"></option><option value="Discount code (we send it with the confirmation)"></option></datalist><div id="iReview"></div>
+      <div class="acts"><button class="pri" id="iBuild">Write the brief and setup</button><button type="button" id="iClear">Clear form</button><span class="hint" id="iStatus" style="margin:0"></span></div>
+    </form>
+    <div class="box" id="briefBox"><h3 id="briefH">1. Paste the brief</h3><p class="hint" id="briefHint">Paste the whole approved brief. Claude fills in the setup below from it; you check and fix it before creating the campaign. Nothing is sent to anyone.</p>
+      <textarea id="nBrief" class="tall" placeholder="The creator brief goes here…" aria-label="Brief text"></textarea>
+      <div class="acts"><button class="pri" id="nFill" hidden>Fill in setup from brief</button><button type="button" data-copy="nBrief">Copy brief</button><span class="hint" id="nStatus" style="margin:0"></span></div>
+    </div>
+    <form class="box" id="nForm"><h3>2. Check the setup</h3><p class="hint">Fields left blank stay blank. Placeholders in {curly brackets} get filled per creator.</p><div id="nFields"></div>
+      <div class="acts"><button class="pri">Submit brief and request kit</button><a class="btn" href="#campaigns">Cancel</a></div></form>
+  </section>
+  <section class="view" id="v-today">
+    <div class="box" id="soBox" hidden style="border-color:var(--flame)"><h3>Sign-off</h3><p class="hint">Both are needed before any message is used, and again after a change. The messages below stay greyed out until then. Nothing is sent from here.</p><div id="soCards"></div></div>
+    <div class="box" id="flagBox" hidden style="border-color:var(--flame)"><h3>Red flags</h3><p class="hint">Raised by Claude's twice-daily check. Fix the cause; Claude clears the flag on the next check.</p><div id="tFlags"></div></div>
+    <details class="box"><summary><b>What counts as a red flag</b></summary><ul class="rules" style="margin-top:10px">
+      <li>A booking confirmed without Tina's recorded approval.</li><li>More approved bookings in a week than the cap, or more of a creator type than the brief asks for.</li>
+      <li>A do-not-book creator moved past "Said yes".</li><li>A confirmation sent while the messages weren't approved.</li>
+      <li>An approved booking within 3 days still missing a fact (address, code…).</li><li>Visit date passed 2+ days and still "Confirmed".</li>
+      <li>Post overdue with no post link.</li><li>A sign-up form answer older than 24 hours not yet in the hub.</li>
+      <li>Approved but no confirmation sent after 24 hours.</li><li>A booking waiting for Tina for over 24 hours.</li>
+      <li>A brief change request open over 24 hours.</li><li>A booked time that isn't one of the creator's form choices.</li></ul></details>
+    <div class="cols">
+      <div>
+        <div class="box"><h3>Shortlisted</h3><p class="hint">Creators Claude found or staff added. Only Tina can approve; approved creators move to "Invites to send".</p><div id="tShortAll"></div><div id="tShort"></div></div>
+         <div class="box"><h3>Invites to send</h3><p class="hint">Approved by Tina. Copy the invite, send it from the agency account, then mark it sent.</p><div id="tToInv"></div></div>
+        <div class="box"><h3>Waiting for Tina's OK</h3><p class="hint">Proposed bookings. Nothing gets confirmed until Tina approves.</p><div id="tTina"></div></div>
+        <div class="box"><h3>Approved: send the confirmation</h3><p class="hint">Copy the filled-in confirmation, send it, then mark it sent.</p><div id="tConf"></div></div>
+        <div class="box"><h3>Sign-up form is in: check and propose</h3><p class="hint">Check the type, time and weekly cap, then send to Tina.</p><div id="tBooked"></div></div>
+      </div>
+      <div>
+        <div class="box"><h3>Said yes: send the form link</h3><div id="tReplied"></div></div>
+        <div class="box"><h3>After the visit: drafts and posts</h3><p class="hint" id="postHint"></p><div id="tPost"></div></div>
+        <div class="box"><h3>Facts still missing</h3><p class="hint">The campaign can't move on until these are filled in. They go into the messages creators get.</p><div id="tBlock"></div></div>
+        <div class="box log"><h3>Recent activity</h3><div id="tLog"></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="v-pipeline">
+    <div class="tools"><input id="q" placeholder="Search @handle or name" style="max-width:280px" aria-label="Search creators"></div>
+    <div class="board" id="board"></div>
+    <form class="box" id="addF" style="max-width:560px"><h3>Add creators</h3><p class="hint">One per line: @handle, then follower count if you have it (e.g. "@sydneyeats 12.5k").</p><textarea id="addT" aria-label="Creators to add"></textarea><div class="acts"><button class="pri">Add as invited</button></div></form>
+  </section>
+  <section class="view" id="v-messages">
+    <div class="box"><h3>1. Invite (first DM)</h3><div class="tpl" id="mInvite"></div><div class="acts"><button class="pri" data-copy="mInvite">Copy</button></div></div>
+    <div class="box"><h3>2. Form-link reply</h3><p class="hint">For anyone who says yes.</p><div class="tpl" id="mForm"></div><div class="acts"><button class="pri" data-copy="mForm">Copy</button></div></div>
+    <div class="box"><h3>3. Booking confirmation</h3><p class="hint">Only after the booking is approved. Pick the creator to fill it in.</p><select id="mPick" aria-label="Creator for confirmation"></select><div class="tpl" id="mConf" style="margin-top:10px"></div><div class="acts"><button class="pri" data-copy="mConf">Copy</button></div></div>
+    <div class="box"><h3>4. Not this time (polite no)</h3><p class="hint">For creators we can't book.</p><div class="tpl" id="mReject"></div><div class="acts"><button class="pri" data-copy="mReject">Copy</button></div></div>
+    <div class="box" id="kpBox"><h3>Report a problem with the sign-up form or influencer sheet</h3><p class="hint">The brief and messages are right but something in the sign-up form or influencer sheet needs changing? Describe it here. Claude fixes it within about 30 minutes.</p><textarea id="kpT" placeholder="e.g. the form doesn't ask for guests; the sheet is missing a Status column"></textarea><div class="acts"><button type="button" class="pri" data-act="kitprob">Report it</button></div><div id="kpList"></div></div>
+    <div id="mStateH" hidden></div><div id="mState" hidden></div><button id="mApprove" hidden></button>
+  </section>
+  <section class="view" id="v-setup">
+    <form class="box" id="sForm"><h3>Brief and setup</h3><p class="hint" id="sRun"></p>
+      <label for="sBriefT">Creator brief</label><textarea id="sBriefT" class="tall"></textarea>
+      <div class="acts"><button type="button" data-copy="sBriefT">Copy brief</button><button type="button" id="sRewrite">Rewrite messages from brief</button><span class="hint" id="sRwStatus" style="margin:0"></span><a class="btn" id="sBriefLink" hidden>Open brief doc</a></div>
+      <div id="sFields"></div>
+      <div class="acts"><button class="pri">Save setup</button><button type="button" data-act="takeover">I'm running this campaign</button><button type="button" data-act="status" id="sStatus">Mark campaign finished</button></div></form>
+    <div class="box" id="rvBox" hidden style="border-color:var(--wa)"><h3>Claude's brief check</h3><p class="hint"><b>Must fix</b> = creators would get wrong or missing information, or we'd say something we can't back up. <b>Nice to have</b> = would make the campaign better. These are suggestions only: nothing changes by itself. If you agree, update it yourself (brief, form or messages) and press <b>Updated</b>; otherwise press <b>Not needed</b>. Items marked "Tina decided" are already settled.</p><div id="rvList"></div></div>
+    <form class="box" id="chF"><h3>Request a change to the brief</h3><p class="hint">Every brief change goes through here, not by chat, so the sign-up form, influencer sheet and messages are updated together and there's a record. Claude updates the kit within about 30 minutes. Then the client lead signs off the information again, and Tina signs off the messaging again if it changed.</p><textarea id="chT" placeholder="What changed, who asked for it, and from when it applies"></textarea><div class="acts"><button class="pri">Submit change</button></div><div id="chList" style="margin-top:10px"></div></form>
+    <details class="box"><summary><b>Brief form answers</b></summary><div class="tpl" id="sIntake" style="margin-top:10px"></div></details>
+  </section>
+</main>
+<div class="shade" id="shade"></div>
+<aside id="dr" aria-label="Creator details"></aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="adapter.js"></script>
+<script>
+{
+const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],['invited','Invited'],['replied','Said yes'],['form_sent','Form link sent'],['booked','Form in: check'],['proposed','With Tina'],['approved','Approved: confirm'],['confirmed','Confirmed'],['picked','Visited / picked up'],['draft','Draft in'],['posted','Posted'],['out','Not going ahead']];
+const KITS={requested:'requested, Claude builds it next check',building:'being built',waiting_tina:'waiting for Tina',ready:'ready, waiting for Tina to publish',live:'live',update_requested:'change requested, Claude updates it next check'};
+const SL=Object.fromEntries(STAGES),ORDER=STAGES.map(s=>s[0]);
+const STEPS=[['Brief','Client lead','Fill in and submit the brief, including every fact the messages need.'],
+ ['Kit & sign-off','Client lead, then Tina','Claude sets up the sign-up form, influencer sheet and messages. Then two sign-offs at the top of this page: the client lead (information and messaging are correct), then Tina (messages are OK to send). Messages stay greyed out until both are done.'],
+ ['Invites','Influencer manager','Starts by itself after sign-off: Claude builds the shortlist, Tina approves, the influencer manager sends the invites and marks them sent.'],['Bookings','Influencer manager','Replies, form links, proposes bookings. Tina approves each booking.'],
+ ['Visits & posts','Influencer manager','Confirms, checks visits, drafts and posts.'],['Wrap-up','Influencer manager','Marks the campaign finished; Claude writes the summary.']];
+const BOOKED=['approved','confirmed','picked','draft','posted'];
+const leadOf=k=>k.lead||k.by||'';
+const amLead=k=>!!S.me&&leadOf(k)===S.me;
+const mgrOf=k=>k.manager||k.runBy||'';
+const amMgr=k=>!!S.me&&mgrOf(k)===S.me;
+const signed=(k,f)=>!!(k[f]&&k[f].at);
+function renderSignoff(){const k=C();if(!k)return;const g=signed(k,'kitOK'),f=signed(k,'factsOK'),m=signed(k,'tplOK'),L=leadOf(k),M=mgrOf(k);
+  $('#soBox').hidden=false;
+  const li=(a,b)=>b?`<li><b>${esc(a)}:</b> ${esc(b)}</li>`:'';
+  const info=[li('Offer',k.offer),li('Location',k.location),li('Deliverables',(k.deliverables||[]).join('; ')),li('Post within',k.postDays?k.postDays+' days of the visit':''),li('Creators',(k.slots||[]).map(x=>x.n+' × '+x.label).join(', ')),
+    ...(k.facts||[]).map(x=>`<li><b>${esc(x.label)}:</b> ${x.v?esc(x.v):'<span style="color:var(--flame)">missing</span>'}</li>`)].join('');
+  const row=(ok,title,whoTxt,detail,btn,extra)=>`<div class="row" style="${ok?'background:var(--okb)':''}"><div class="m"><b>${title}</b><div>${whoTxt}${ok?` · ✓ signed off by ${esc(who(ok.by))} ${esc(ago(ok.at))}`:''}</div>${detail||''}</div>${ok?'<span class="stg g">Done</span>':btn}${extra||''}</div>`;
+  $('#soCards').innerHTML=
+    row(f&&k.factsOK,'1. Client lead: the information and messaging are correct',esc(amLead(k)?'You':L?who(L):'No client lead yet'),'',amLead(k)?'<button class="okb" data-act="factsok">Everything is correct: sign off</button>':'<span class="stg">Waiting</span>',!amLead(k)&&db?'<button type="button" data-act="mklead">Make me the client lead</button>':'')+
+    row(m&&k.tplOK,'2. Tina: the messages are OK to send','Tina','',!f?'<span class="stg">After the client lead</span>':S.owner?'<button class="okb" data-act="tplok">OK to send: sign off</button>':'<span class="stg">Waiting</span>','')}
+function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
+  STEPS.forEach(([t,w,d],i)=>{const h=$('#ph'+(i+1));if(h)h.innerHTML=`<h2>Step ${i+1}: ${esc(t)}</h2><p>${esc(w)} · ${esc(d)}${i+1<n?' · ✓ done':i+1>n?' · not reached yet':' · we are here'}</p>`});
+  $('#s1Meta').textContent=`Submitted by ${k.by?who(k.by):'—'} · Client lead: ${leadOf(k)?who(leadOf(k)):'not set'}`;$('#s1Brief').textContent=k.brief||'No brief text saved.';
+  const ks=k.kit||{},L=k.links||{},lk=(u,t)=>/^https:\/\//.test(u||'')?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
+  $('#s2Kit').innerHTML=`<p><span class="stg">${esc(KITS[ks.status]||'Not requested')}</span></p><div class="acts">${[lk(L.form,'Open sign-up form'),lk(L.tracker,'Open influencer sheet'),lk(L.brief,'Open brief doc'),lk(L.drafts,'Open drafts folder')].filter(Boolean).join('')||'<span class="hint">No links yet.</span>'}</div><p class="hint">Something wrong in the brief or messages? Use <a data-step="1" style="cursor:pointer;text-decoration:underline">Request a change</a> on the Brief page.</p>`;
+  const q=k.inviteReq||{},o=openSlots(k,cr),reqOpen=q.status==='open'||q.status==='working'||q.status==='with_codex';
+  $('#s4MoreIn').innerHTML=!o?'<p class="hint">Every slot is filled.</p>':reqOpen?`<p>More invites requested ${esc(ago(q.at))}: Claude is finding ${+q.n||''} creators. They'll appear above as "Shortlisted: Tina to check".</p>`:
+    `<p class="hint">${o} slot${o>1?'s':''} still open. If replies are slow, ask Claude for more creators. Rule: 10 per open slot (min 10, max 50). Tina checks the list before any invites go out.</p>${q.status==='shortlisted'?`<p>Last request: ${+q.found||+q.n||''} shortlisted ${esc(ago(q.at))}.</p>`:''}`+
+    (S.miOpen?`<div class="acts"><input id="miWhy" placeholder="Why? e.g. low replies, need more office parties" style="max-width:340px"><button type="button" class="pri" data-act="moreinv">Ask for ${moreN(k,cr)} more creators</button></div>`:`<div class="acts"><button type="button" data-act="moreinv">Not enough interest: ask for more invites</button></div>`);
+  const posted=cr.filter(c=>c.stage==='posted').length,bk=cr.filter(c=>BOOKED.includes(c.stage)).length;
+  $('#s7In').innerHTML=`<p>${bk} of ${slotTotal(k)} booked · ${posted} posted · ${cr.filter(c=>c.stage==='out').length} not going ahead.</p><div class="acts"><button type="button" data-act="status">${k.status==='done'?'Reopen campaign':'Mark campaign finished'}</button></div>`}
+function layoutSteps(){const mv=(to,el)=>{if(el)$('#'+to).appendChild(el)},bx=id=>{const e=$('#'+id);return e&&e.closest('.box')};
+  mv('flagWrap',$('#flagBox'));mv('flagWrap',$('#v-today details.box'));
+  mv('v-s1',bx('tBlock'));mv('v-s1',$('#rvBox'));$('#rvBox h3').textContent="Claude's brief check";
+  for(let n=2;n<=6;n++){const host=$('#v-s'+n);if(!host||$('#rvBox'+n))continue;const d=document.createElement('div');d.className='box';d.id='rvBox'+n;d.hidden=true;d.style.borderColor='var(--wa)';d.innerHTML=`<h3>Claude's suggestions for this step</h3><p class="hint">Suggestions only: nothing changes by itself. If you agree, make the change yourself and press <b>Updated</b>; otherwise press <b>Not needed</b>.</p><div id="rvList${n}"></div>`;host.insertBefore(d,host.children[1]||null)}mv('v-s1',$('#chF'));mv('v-s1',$('#sIntake')&&$('#sIntake').closest('details'));
+  [...$('#v-messages').children].forEach(e=>mv('v-s2',e));
+  $('#ph2').after($('#soBox'));const kp=$('#kpBox');kp.classList.remove('box');kp.style.cssText='border-top:1px solid var(--line);margin-top:14px;padding-top:12px';kp.querySelector('h3').outerHTML='<h4 style="margin:0 0 4px">Report a problem with the sign-up form or influencer sheet</h4>';$('#s2Box').appendChild(kp);
+  const s4=$('#s4More');mv('v-s3',bx('tShort'));mv('v-s3',bx('tToInv'));mv('v-s3',s4);mv('v-s3',$('#addF'));
+  ['tReplied','tBooked','tTina','tConf'].forEach(i=>mv('v-s4',bx(i)));
+  mv('v-s5',bx('tPost'));
+  mv('v-all',$('#v-pipeline .tools'));mv('v-all',$('#board'));
+  mv('v-s6',bx('tLog'))}
+function slotTotal(k){return (k.slots||[]).reduce((a,x)=>a+(+x.n||0),0)}
+function openSlots(k,cr){return Math.max(0,slotTotal(k)-cr.filter(c=>BOOKED.includes(c.stage)).length)}
+function curStep(k,cr){const ks=(k.kit||{}).status;if(k.status==='done')return 6;if((k.facts||[]).some(x=>!x.v)&&!cr.some(c=>!['out','shortlist','to_invite'].includes(c.stage)))return 1;if(!ks||ks==='requested'||ks==='building')return 2;if(!signed(k,'factsOK')||!signed(k,'tplOK'))return 2;
+  if(!cr.some(c=>!['out','shortlist','to_invite'].includes(c.stage)))return 3;if(openSlots(k,cr)>0)return 4;if(cr.some(c=>['approved','confirmed','picked','draft'].includes(c.stage)))return 5;return 6}
+function moreN(k,cr){return Math.min(50,Math.max(10,openSlots(k,cr)*10))}
+function renderSteps(){const k=C(),el=$('#stepBar');if(!k){el.hidden=true;return}const cr=S.cr[S.cur]||[],n=curStep(k,cr),vw=/^s\d$/.test(S.tab||'')?+S.tab.slice(1):0;
+  el.hidden=false;el.innerHTML=`<div class="steps">${STEPS.map(([t,w],i)=>`<button type="button" class="st ${i+1<n?'dn':i+1===n?'on':''} ${i+1===vw?'vw':''}" data-step="${i+1}"><b>${i+1}. ${esc(t)}</b><i>${esc(w)}</i></button>`).join('')}</div>
+  <div class="stepnow"><b>Now at step ${n}:</b> ${esc(STEPS[n-1][2])}${n===2&&vw!==2?' <button type="button" data-tabgo="s2">Go to kit & sign-off</button>':''}${S.owner&&n===2?' <button type="button" data-act="skipstep" title="Tina only: move on without the normal sign-offs (for testing or urgent cases). Logged.">'+(S.skipArm===S.cur?'Click again to skip (logged as your override)':'Skip this step (Tina)')+'</button>':''}</div>
+  <div class="stepnav">${vw>1?`<button type="button" data-step="${vw-1}">← Step ${vw-1}: ${esc(STEPS[vw-2][0])}</button>`:''}${vw&&vw<STEPS.length?`<button type="button" data-step="${vw+1}">Step ${vw+1}: ${esc(STEPS[vw][0])} →</button>`:''}${vw!==n?`<button type="button" data-step="${n}">Back to where we are (step ${n})</button>`:''}<button type="button" data-tabgo="all">All creators</button></div>`}
+const LOCK=['approved','confirmed','picked','draft','posted'],LIVE=['booked','proposed',...LOCK];
+const S={all:{},acc:{},people:{},camps:{},cr:{},log:[],cur:null,tab:null,owner:false,me:null,write:true,q:'',open:null,names:{},mine:false,brief:''};
+let db=null,user=null,sample=null,cm=null,logUn=null,chUn=null;const subs={};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const fD=s=>{const d=pd(s);return d?d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}):'no date'};
+const fL=s=>{const d=pd(s);return d?d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'}):null};
+const fT=t=>{if(!/^\d{1,2}:\d{2}/.test(t||''))return '';const[h,m]=t.split(':').map(Number);return `${(h%12)||12}${m?':'+String(m).padStart(2,'0'):''}${h<12?'am':'pm'}`};
+const mon=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const kf=n=>{n=+n;return !n?'':n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':String(n)};
+const ago=t=>{const s=(Date.now()-t)/1000;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago'};
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const who=id=>!id?'Claude (setup)':id===S.me?'You':(S.names[id]||'Team member');
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const C=(cid=S.cur)=>S.camps[cid];
+const CR=(cid=S.cur)=>S.cr[cid]||[];
+const byId=(cid,id)=>CR(cid).find(c=>c.id===id);
+const slotsOf=k=>k?.slots?.length?k.slots:[{key:'creator',label:'Creator',n:1}];
+const pLabel=(k,key)=>slotsOf(k).find(s=>s.key===key)?.label||'';
+const blocked=(k,id)=>(k?.block||[]).map(h=>h.replace(/^@/,'').toLowerCase()).includes(id);
+function weekCount(cid,date,except){if(!pd(date))return 0;const w=isoD(mon(pd(date)));return CR(cid).filter(c=>c.id!==except&&LOCK.includes(c.stage)&&pd(c.date)&&isoD(mon(pd(c.date)))===w).length}
+function warns(cid,c){const k=C(cid),w=[];
+  if(blocked(k,c.id))w.push("On the do-not-book list. Flag to Tina if they reply.");
+  if(c.flag)w.push(c.flag);
+  if(k?.cap>0&&['booked','proposed'].includes(c.stage)&&weekCount(cid,c.date,c.id)>=k.cap)w.push(`That week already has ${k.cap} approved booking${k.cap>1?'s':''}.`);
+  const pdays=k?.postDays||7;if(['picked','draft'].includes(c.stage)&&pd(c.date)&&(today()-pd(c.date))/864e5>pdays)w.push(`Post is overdue (over ${pdays} days since the visit).`);
+  return w}
+const meta=(k,c)=>[c.name,kf(c.followers)&&kf(c.followers)+' followers',c.party&&pLabel(k,c.party),pd(c.date)&&fD(c.date)+(fT(c.time)?' '+fT(c.time):'')].filter(Boolean).map(esc).join(' · ');
+function fill(t,k,c){const m={name:c?.name?c.name.trim().split(' ')[0]:null,date:c?fL(c.date):null,time:c&&fT(c.time)||null,code:c?.code||null,party:c?.party?pLabel(k,c.party).toLowerCase():null,handle:c?.h||null,'form link':k?.links?.form||null,'drafts link':k?.links?.drafts||null};
+  for(const f of k?.facts||[])if(f.v)m[f.label.toLowerCase()]=f.v;
+  return String(t||'').replace(/\{([^{}\n]{1,60})\}/g,(a,x)=>m[x.trim().toLowerCase()]??a)}
+
+/* ---------- setup form (shared by New and Setup) ---------- */
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function fieldsHTML(d,p){const v=x=>esc(x??''),L=d.links||{},T=d.tpl||{};
+  return `<div class="f2"><div><label for="${p}client">Client</label><input id="${p}client" value="${v(d.client)}" required></div><div><label for="${p}name">Campaign name</label><input id="${p}name" value="${v(d.name)}" required></div></div>
+  <label for="${p}offer">What the creator gets</label><input id="${p}offer" value="${v(d.offer)}">
+  <label for="${p}location">Where they visit or pick up</label><input id="${p}location" value="${v(d.location)}">
+  <label for="${p}deliv">Deliverables (one per line)</label><textarea id="${p}deliv">${v((d.deliverables||[]).join('\n'))}</textarea>
+  <div class="f2"><div><label for="${p}slots">Creators needed (one type per line, e.g. "2 × Home party")</label><textarea id="${p}slots">${v((d.slots||[]).map(s=>s.n+' × '+s.label).join('\n'))}</textarea></div>
+  <div><label for="${p}cap">Max bookings per week (0 = no limit)</label><input id="${p}cap" type="number" min="0" value="${v(d.cap??0)}"><label for="${p}days">Post within (days after the visit)</label><input id="${p}days" type="number" min="0" value="${v(d.postDays??7)}"></div></div>
+  <label for="${p}rules">House rules for the team (one per line)</label><textarea id="${p}rules">${v((d.rules||[]).join('\n'))}</textarea>
+  <div class="f2"><div><label for="${p}facts">Facts needed before confirming ("Label: value", leave value blank if missing)</label><textarea id="${p}facts">${v((d.facts||[]).map(f=>f.label+': '+(f.v||'')).join('\n'))}</textarea></div>
+  <div><label for="${p}block">Do-not-book handles (one per line)</label><textarea id="${p}block">${v((d.block||[]).join('\n'))}</textarea></div></div>
+  <p class="sec">Links</p><div class="f2"><div><label for="${p}lform">Sign-up form</label><input id="${p}lform" value="${v(L.form)}"></div><div><label for="${p}ldrafts">Drafts upload folder</label><input id="${p}ldrafts" value="${v(L.drafts)}"></div><div><label for="${p}ltracker">Influencer sheet</label><input id="${p}ltracker" value="${v(L.tracker)}"></div><div><label for="${p}lbrief">Brief doc</label><input id="${p}lbrief" value="${v(L.brief)}"></div></div>
+  <p class="sec">Message templates</p><p class="hint" style="margin-top:6px">Placeholders: {name} {date} {time} {code} {party} {form link} {drafts link}, and any fact label in brackets, e.g. {Store full address}.</p>
+  <label for="${p}tinv">Invite (first DM)</label><textarea id="${p}tinv" class="tall">${v(T.invite)}</textarea>
+  <label for="${p}tform">Form-link reply</label><textarea id="${p}tform">${v(T.form)}</textarea>
+  <label for="${p}tconf">Booking confirmation</label><textarea id="${p}tconf" class="tall">${v(T.confirm)}</textarea>`}
+function readFields(p,old={}){const g=id=>$('#'+p+id).value.trim(),os=old.slots||[];
+  const slots=lines(g('slots')).map((l,i)=>{const m=/^(\d+)\s*[x×*]?\s*(.+)$/i.exec(l)||[0,1,l];const label=m[2].trim();return{key:os.find(s=>s.label===label)?.key||os[i]?.key||slug(label)||'type'+i,label,n:Math.max(1,+m[1]||1)}});
+  const ok=u=>/^https:\/\//.test(u)?u:'';
+  return{client:g('client'),name:g('name'),offer:g('offer'),location:g('location'),deliverables:lines(g('deliv')),slots,cap:Math.max(0,+g('cap')||0),postDays:Math.max(0,+g('days')||0),rules:lines(g('rules')),
+    facts:lines(g('facts')).map(l=>{const i=l.indexOf(':');return i<0?{label:l,v:''}:{label:l.slice(0,i).trim(),v:l.slice(i+1).trim()}}),block:lines(g('block')).map(h=>h.replace(/^@/,'').toLowerCase()),
+    links:{form:ok(g('lform')),drafts:ok(g('ldrafts')),tracker:ok(g('ltracker')),brief:ok(g('lbrief'))},tpl:{invite:$('#'+p+'tinv').value,form:$('#'+p+'tform').value,confirm:$('#'+p+'tconf').value}}}
+
+/* ---------- home ---------- */
+function stats(cid){const k=C(cid),l=CR(cid),need=slotsOf(k).reduce((a,s)=>a+s.n,0),lock=l.filter(c=>LOCK.includes(c.stage)).length;
+  const n=s=>l.filter(c=>c.stage===s).length;return{need,lock,prop:n('proposed'),conf:n('approved'),booked:n('booked'),replied:n('replied'),posted:n('posted'),total:l.length}}
+function renderHome(){
+  const ids=Object.keys(S.camps).filter(id=>!S.mine||S.camps[id].runBy===S.me).sort((a,b)=>(S.camps[a].status==='done')-(S.camps[b].status==='done')||(S.camps[b].at||0)-(S.camps[a].at||0));
+  $('#camps').innerHTML=ids.length?ids.map(id=>{const k=S.camps[id],s=stats(id);const rf=[].concat(k.flags||[]).filter(f=>f.level!=='amber').length,tags=[rf&&`${rf} red flag${rf>1?'s':''}`,k.kit?.status&&k.kit.status!=='live'&&`Kit: ${KITS[k.kit.status]||k.kit.status}`,s.prop&&`${s.prop} with Tina`,s.conf&&`${s.conf} to confirm`,s.booked&&`${s.booked} forms to check`,s.replied&&`${s.replied} to send form`].filter(Boolean);
+    return `<a class="camp ${k.status==='done'?'done':''}" href="#c-${esc(id)}"><small>${esc(k.client)}</small><h3>${esc(k.name)}</h3><small>Run by ${esc(k.runBy?who(k.runBy):'nobody yet')}${k.status==='done'?' · finished':''}</small><div class="meter"><i style="width:${Math.min(100,Math.round(s.lock/Math.max(1,s.need)*100))}%"></i></div><small>${s.lock} of ${s.need} booked · ${s.posted} posted · ${s.total} creators</small><div class="tags">${tags.map(t=>`<span class="stg">${esc(t)}</span>`).join('')}</div></a>`}).join('')
+    :`<p class="empty">${S.mine?'You are not running any campaigns yet.':S.owner?'No campaigns yet. Start one from a brief.':'No campaigns here yet. Start a new one with New campaign, or ask Tina to give you access to a client.'}</p>`;
+  $('#ownerQ').hidden=!S.owner;
+  if(S.owner){$('#hNeeds').innerHTML=Object.keys(S.camps).filter(id=>S.camps[id].status!=='done').map(id=>{const k=S.camps[id],ks=k.kit||{},n=[];
+      if(ks.status==='requested')n.push(`New brief submitted by ${who(ks.by)}`+((k.review||[]).filter(x=>x.level==='must').length?` (${(k.review||[]).filter(x=>x.level==='must').length} must-fix open)`:''));
+      if(ks.status==='update_requested')n.push('Brief change requested');if(ks.status==='ready')n.push('Kit ready: approve messages and say "publish"');
+      const rf=[].concat(k.flags||[]).filter(f=>f.level!=='amber').length;if(rf)n.push(`${rf} red flag${rf>1?'s':''}`);
+      const sh=CR(id).filter(c=>c.stage==='shortlist').length;if(sh)n.push(`${sh} shortlisted creator${sh>1?'s':''} to check`);
+      if(!(k.tplOK&&k.tplOK.at)&&k.tpl&&k.tpl.invite)n.push('Sign-off: messages OK to send (yours)');if(!(k.factsOK&&k.factsOK.at))n.push(leadOf(k)===S.me?'Sign-off: information and messaging (yours, as client lead)':'Waiting for the client lead to sign off');
+      return n.length?`<div class="row"><div class="m"><b>${esc(k.client+' · '+k.name)}</b><div>${n.map(esc).join(' · ')}</div></div><a class="btn" href="#c-${esc(id)}">Open</a></div>`:''}).join('');
+    const q=Object.keys(S.camps).flatMap(cid=>CR(cid).filter(c=>c.stage==='proposed').map(c=>({cid,c})));
+    $('#hQueue').innerHTML=q.length?q.map(({cid,c})=>`<div class="row"><div class="m"><b>${esc(c.h)}</b> <span class="stg">${esc(C(cid).client+' · '+C(cid).name)}</span><div>${meta(C(cid),c)}</div>${warns(cid,c).map(x=>`<div class="warn">${esc(x)}</div>`).join('')}</div><button class="okb" data-act="approve" data-cid="${esc(cid)}" data-id="${esc(c.id)}">Approve</button><button data-open="${esc(c.id)}" data-cid="${esc(cid)}">Open</button></div>`).join(''):'<p class="empty">Nothing waiting.</p>'}
+}
+/* ---------- campaign: top ---------- */
+function renderTop(){const k=C();if(!k)return;const l=CR();
+  const used=new Set(),tiles=slotsOf(k).flatMap(s=>Array.from({length:Math.min(s.n,12)},(_,i)=>[s.key,s.n>1?`${s.label} ${i+1}`:s.label]));
+  $('#plates').innerHTML=tiles.map(([p,lab])=>{const pick=st=>l.filter(c=>(c.party===p||(slotsOf(k).length===1&&!c.party))&&st.includes(c.stage)&&!used.has(c.id)).sort((a,b)=>(a.date||'z').localeCompare(b.date||'z'))[0];
+    let c=pick(LOCK),cls='full';if(!c){c=pick(['proposed']);cls='pend'}
+    if(c){used.add(c.id);return `<div class="plate ${cls}"><b>${esc(lab)}</b><div><div class="h">${esc(c.h)}</div><small>${cls==='full'?esc(SL[c.stage]):'Waiting for Tina'} · ${esc(fD(c.date))}</small></div></div>`}
+    return `<div class="plate"><b>${esc(lab)}</b><small>Open</small></div>`}).join('');
+  const cap=k.cap||0;$('#capLab').textContent=cap?`Bookings by week (cap ${cap})`:'Bookings by week (no cap)';
+  const wk={};l.filter(c=>LIVE.includes(c.stage)&&pd(c.date)).forEach(c=>{const x=isoD(mon(pd(c.date)));(wk[x]=wk[x]||[]).push(c)});
+  const keys=Object.keys(wk).sort();
+  $('#weeks').innerHTML=keys.length?keys.map(x=>{const r=wk[x].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)),n=r.filter(c=>LOCK.includes(c.stage)).length,req=r.length,over=cap&&(req>cap);
+    return `<div class="wk ${over?'over':''}"><span class="d">Week of ${esc(fD(x).replace(/^\w+,? /,''))}</span><span class="chips">${r.map(c=>`<button class="chip ${LOCK.includes(c.stage)?'lk':''}" data-open="${esc(c.id)}" title="${esc(SL[c.stage])}">${esc(c.h)} ${esc(pd(c.date).getDate())}</button>`).join('')}</span><span class="n">${n}${cap?'/'+cap:''}${req>n?`<br><small style="font-weight:400">+${req-n} asked</small>`:''}</span></div>`}).join('')
+    :'<p class="lab">No dated bookings yet.</p>'}
+/* ---------- campaign: to do ---------- */
+function rows(list,btn,empty){return list.length?list.map(c=>`<div class="row"><div class="m"><b>${esc(c.h)}</b><div>${meta(C(),c)}</div>${warns(S.cur,c).map(x=>`<div class="warn">${esc(x)}</div>`).join('')}</div>${btn(c)}</div>`).join(''):`<p class="empty">${esc(empty)}</p>`}
+const st=s=>CR().filter(c=>c.stage===s).sort((a,b)=>(a.date||'z').localeCompare(b.date||'z'));
+function renderToday(){const k=C();if(!k)return;
+  const fl=[].concat(k.flags||[]);$('#flagBox').hidden=!fl.length;$('#tFlags').innerHTML=fl.map(f=>`<div class="row"><div class="m"><b>${esc(f.text||'')}</b>${f.at?`<div>Raised ${esc(ago(f.at))}</div>`:''}</div><span class="stg">${f.level==='amber'?'Amber':'Red'}</span></div>`).join('');
+  const open=c=>`<button data-open="${esc(c.id)}">Open</button>`,I=c=>`data-id="${esc(c.id)}"`;
+  const shl=st('shortlist');$('#tShortAll').innerHTML=S.owner&&shl.length>1?`<div class="acts" style="margin-bottom:8px"><button class="okb" data-act="okall">Approve all ${shl.length}${S.okAll?': click again to confirm':''}</button></div>`:'';
+  $('#tShort').innerHTML=rows(shl,c=>S.owner?`<button class="okb" data-act="mv" data-to="to_invite" ${I(c)}>Approve</button><button data-act="mv" data-to="out" ${I(c)}>No</button>${open(c)}`:`<span class="stg">Waiting for Tina</span>${open(c)}`,(k.inviteReq&&['open','working','with_codex'].includes(k.inviteReq.status))?'The shortlist is being built. It appears here within about an hour (8am–10pm).':'No one shortlisted.');
+  $('#tToInv').innerHTML=rows(st('to_invite'),c=>`<button class="pri" data-act="copyinv" ${I(c)}>Copy invite</button><button data-act="mv" data-to="invited" ${I(c)}>Invite sent</button>${open(c)}`,'No invites waiting.');
+  $('#tTina').innerHTML=rows(st('proposed'),c=>S.owner?`<button class="okb" data-act="approve" ${I(c)}>Approve</button>${open(c)}`:`<span class="stg">Waiting</span>${open(c)}`,'Nothing waiting.');
+  $('#tConf').innerHTML=rows(st('approved'),c=>`<button class="pri" data-act="copyconf" ${I(c)}>Copy message</button><button data-act="mv" data-to="confirmed" ${I(c)}>Mark sent</button>`,'Nothing to confirm.');
+  $('#tBooked').innerHTML=rows(st('booked'),c=>`<button class="pri" data-open="${esc(c.id)}">Check</button>`,'No new forms.');
+  $('#tReplied').innerHTML=rows(st('replied'),c=>`<button class="pri" data-act="copyform" ${I(c)}>Copy form link</button><button data-act="mv" data-to="form_sent" ${I(c)}>Mark sent</button>`,'Move a creator to "Said yes" when they reply interested.');
+  $('#postHint').textContent=`Post due within ${k.postDays||7} days of the visit.`;
+  $('#tPost').innerHTML=rows([...st('confirmed'),...st('picked'),...st('draft')],open,'No visits yet.');
+  const f=k.facts||[],miss=f.map((x,i)=>({...x,i})).filter(x=>!x.v);const tb=$('#tBlock').closest('.box');tb.hidden=!miss.length;tb.style.borderColor=miss.length?'var(--flame)':'';
+  $('#tBlock').innerHTML=miss.map(x=>`<div class="row"><div class="m"><b>${esc(x.label)}</b></div><input id="ff${x.i}" placeholder="Type it in" style="max-width:260px"><button type="button" class="pri" data-act="fillfact" data-id="${x.i}">Save</button></div>`).join('');
+  $('#tLog').innerHTML=S.log.length?S.log.slice(0,15).map(l=>`<div class="row"><div class="m">${esc(who(l.by))}: ${esc(l.text)}</div><time>${esc(ago(l.at))}</time></div>`).join(''):'<p class="empty">No activity yet.</p>';
+  const n=((!(k.factsOK&&k.factsOK.at)&&amLead(k))?1:0)+((!(k.tplOK&&k.tplOK.at)&&S.owner)?1:0)+st('proposed').length*(S.owner?1:0)+st('approved').length+st('booked').length+st('replied').length;const ct=$('#ctToday');ct.hidden=!n;ct.textContent=n}
+function renderBoard(){const k=C();if(!k)return;const q=S.q.toLowerCase().replace('@',''),m=c=>!q||(c.id+' '+(c.name||'')).toLowerCase().includes(q);
+  $('#board').innerHTML=ORDER.map(s=>{const l=CR().filter(c=>c.stage===s&&m(c)).sort((a,b)=>(a.date||'z').localeCompare(b.date||'z')||(b.followers||0)-(a.followers||0));
+    return `<div class="col"><h3><span>${esc(SL[s])}</span><span>${l.length}</span></h3>${l.map(c=>`<button class="dk ${warns(S.cur,c).length?'fl':''}" data-open="${esc(c.id)}"><b>${esc(c.h)}</b><span>${meta(k,c)||'&nbsp;'}</span></button>`).join('')}</div>`}).join('')}
+const REJECT="Hi lovely! Thank you so much for your interest 💛 Unfortunately we're not able to include you in this campaign, but we'd love to keep you in mind for the next one. Thank you!";
+function renderMsgs(){const k=C();if(!k)return;const T=k.tpl||{},ok=k.tplOK&&k.tplOK.at;const live=signed(k,'factsOK')&&signed(k,'tplOK');
+  for(const id of ['mInvite','mForm','mConf','mReject']){const b=$('#'+id).closest('.box');b.classList.toggle('locked',!live);b.querySelectorAll('button[data-copy]').forEach(x=>x.hidden=!live);
+    const h=b.querySelector('h3');h.querySelector('.lockTag')?.remove();h.insertAdjacentHTML('beforeend',live?'<span class="lockTag okTag">Signed off</span>':'<span class="lockTag">Not signed off: don\'t send</span>')}
+  $('#mStateH').textContent=ok?'Messages signed off':'Messages: sign off in step 3';
+  $('#mState').textContent=ok?`Approved ${ago(k.tplOK.at)}. Changing the templates under Brief and setup sends them back for approval.`:'Drafts only. Tina approves the invite and messages before any outreach. Nothing here sends anything.';
+  $('#mApprove').hidden=true;
+  $('#mForm').textContent=fill(T.form,k,null)||'Not written yet.';$('#mReject').textContent=fill(T.reject||REJECT,k,null);
+  const kp=(S.ch||[]).filter(x=>x.source==='kit'&&x.status!=='done');$('#kpList').innerHTML=kp.map(x=>`<div class="row"><div class="m"><b style="white-space:pre-line">${esc(x.text.replace(/^(Booking|Sign-up) form \/ sheet: /,''))}</b><div>${esc(who(x.by))} · ${esc(ago(x.at))}</div></div><span class="stg">Claude is fixing it</span></div>`).join('');$('#mInvite').textContent=fill(T.invite,k,null)||'No template yet.';
+  const sel=$('#mPick'),cur=sel.value,l=CR().filter(c=>LOCK.includes(c.stage)||c.stage==='proposed');
+  sel.innerHTML='<option value="">Choose a creator…</option>'+l.map(c=>`<option value="${esc(c.id)}">${esc(c.h)} · ${esc(SL[c.stage])}</option>`).join('');
+  sel.value=l.some(c=>c.id===cur)?cur:'';$('#mConf').textContent=fill(T.confirm,k,byId(S.cur,sel.value))||'No template yet.';
+  const canEd=amLead(k)&&!signed(k,'factsOK')&&!S.viewAs;
+  for(const[id,key]of[['mInvite','invite'],['mForm','form'],['mConf','confirm'],['mReject','reject']]){const b=$('#'+id).closest('.box');let ed=b.querySelector('.edWrap');
+    if(!canEd){ed?.remove();continue}
+    if(!ed){ed=document.createElement('div');ed.className='edWrap';b.appendChild(ed)}
+    if(S.editing===key){if(!ed.querySelector('textarea')){ed.innerHTML=`<textarea id="edT" rows="12" style="margin-top:8px">${esc(T[key]||(key==='reject'?REJECT:''))}</textarea><p class="hint">Keep {name}, {date}, {time} and {form link} as they are: the hub fills them in. Saving sends the messages back to Tina for her sign-off.</p><div class="acts"><button class="pri" data-act="edsave" data-to="${key}">Save</button><button data-act="edcancel">Cancel</button></div>`}}
+    else ed.innerHTML=`<div class="acts"><button data-act="edopen" data-to="${key}">Edit</button></div>`}}
+const rvStep=x=>{if(+x.step>=1&&+x.step<=6)return +x.step;const t=String(x.text||x.item||'');if(/chase|repl(y|ies)|follow[- ]?up|shortlist/i.test(t))return 4;if(/message|invite|confirmation|\bDM\b|poster|wording|caption/i.test(t))return 2;return 1};
+function renderSetup(){const k=C();if(!k)return;
+  const rv=[].concat(k.review||[]).map((x,i)=>({...x,i})).filter(x=>x&&(x.text||x.item)&&x.status!=='done'&&x.status!=='skipped');const RS={fixing:['Claude is fixing it',''],done:['Updated','g'],skipped:['Not needed','g']};
+  const openN=rv.filter(x=>!x.status).length;
+  const rvRow=x=>`<div class="row"><div class="m"><b>${esc(x.text||x.item)}</b>${x.why?`<div>${esc(x.why)}</div>`:''}${x.status?`<div>${esc(RS[x.status]?.[0]||x.status)}${x.sBy?' · '+esc(who(x.sBy)):''}</div>`:''}</div>`+
+    (x.status?`<span class="stg ${RS[x.status]?.[1]||''}">${esc(RS[x.status]?.[0]||x.status)}</span>`:`<span class="stg ${x.level==='must'?'':'g'}">${x.level==='must'?'Must fix':'Nice to have'}</span><button type="button" class="okb" data-act="rvdone" data-id="${x.i}">Updated</button><button type="button" data-act="rvskip" data-id="${x.i}">Not needed</button>`)+`</div>`;
+  for(let n=1;n<=6;n++){const box=n===1?$('#rvBox'):$('#rvBox'+n),list=n===1?$('#rvList'):$('#rvList'+n);if(!box||!list)continue;const its=rv.filter(x=>rvStep(x)===n);box.hidden=!its.length;list.innerHTML=its.map(rvRow).join('')}
+  const chRow=x=>`<div class="row"><div class="m"><b style="white-space:pre-line">${esc(x.text||'')}</b><div>${esc(who(x.by))} · ${esc(ago(x.at))}${x.note?' · '+esc(x.note):''}</div></div><span class="stg ${x.status==='done'?'g':''}">${x.status==='done'?'Done':'Open'}</span></div>`;
+  const chO=(S.ch||[]).filter(x=>x.status!=='done'),chD=(S.ch||[]).filter(x=>x.status==='done');
+  $('#chList').innerHTML=chO.map(chRow).join('')+(chD.length?`<details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Past changes (${chD.length})</summary>${chD.map(chRow).join('')}</details>`:'');
+  if(document.activeElement?.closest('#sForm'))return;
+  $('#sFields').innerHTML=fieldsHTML(k,'s');$('#sRun').textContent=`Run by ${k.runBy?who(k.runBy):'nobody yet'}. Anyone on the team can update this; changes apply to messages straight away.`;
+  $('#sStatus').textContent=k.status==='done'?'Reopen campaign':'Mark campaign finished';$('#sBriefT').value=k.brief||'';const bl=$('#sBriefLink');bl.hidden=!/^https:\/\//.test(k.links?.brief||'');if(!bl.hidden)bl.href=k.links.brief;$('#sIntake').textContent=k.intake?intakeText(k.intake):'This campaign was set up from a pasted brief.'}
+/* ---------- drawer ---------- */
+const NTAGS=['Great to work with','Would book again','Late to the visit','Cancelled on the day','No-show','Rude / client complained','Content below standard','Don\'t book again'];
+function postTiming(k,c){const v=pd(c.date);if(!v)return '';const pdays=+k.postDays||7,day=864e5,due=v.getTime()+(pdays+1)*day;
+  if(c.postedAt){const late=Math.floor((c.postedAt-due)/day)+1;const after=Math.max(0,Math.round((c.postedAt-v.getTime())/day));return late>0?`Posted ${after} days after the visit: ${late} day${late>1?'s':''} late (limit ${pdays} days).`:`Posted ${after} day${after===1?'':'s'} after the visit: on time.`}
+  if(['picked','draft','confirmed'].includes(c.stage)&&Date.now()>due){const n=Math.floor((Date.now()-due)/day)+1;return `Not posted yet: ${n} day${n>1?'s':''} overdue.`}
+  return ''}
+function drawer(){const o=S.open,c=o&&byId(o.cid,o.id),d=$('#dr');if(!c){d.classList.remove('on');$('#shade').classList.remove('on');return}
+  if(d.dataset.id===o.cid+'/'+c.id&&d.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;
+  d.dataset.id=o.cid+'/'+c.id;const k=C(o.cid),w=warns(o.cid,c),ro=!S.write||!db?'disabled':'',I=`data-id="${esc(c.id)}" data-cid="${esc(o.cid)}"`;
+  const opt=ORDER.map(s=>`<option value="${s}" ${s===c.stage?'selected':''} ${(!S.owner&&s==='approved'&&c.stage!=='approved')||(!S.owner&&c.stage==='shortlist'&&!['shortlist','out'].includes(s))?'disabled':''}>${esc(SL[s])}</option>`).join('');
+  const L=o.cid===S.cur?S.log.filter(l=>l.h===c.id).slice(0,8):[];
+  let a='';
+  if(c.stage==='replied')a=`<button class="pri" data-act="copyform" ${I}>Copy form link</button><button data-act="mv" data-to="form_sent" ${I}>Mark form sent</button>`;
+  if(['booked','form_sent'].includes(c.stage))a=`<button class="pri" data-act="propose" ${I} ${blocked(k,c.id)?'disabled':''}>Send to Tina for approval</button>`;
+  if(c.stage==='proposed')a=S.owner?`<button class="okb" data-act="approve" ${I}>Approve</button><button data-act="sendback" ${I}>Send back with note</button>`:'<span class="stg">Waiting for Tina</span>';
+  if(c.stage==='approved')a=`<button class="pri" data-act="copyconf" ${I}>Copy confirmation</button><button data-act="mv" data-to="confirmed" ${I}>Mark confirmed (sent)</button>`;
+  if(c.stage==='confirmed')a=`<button class="pri" data-act="mv" data-to="picked" ${I}>Mark visited / picked up</button>`;
+  if(c.stage==='picked')a=`<button class="pri" data-act="mv" data-to="draft" ${I}>Draft received</button>`;
+  if(c.stage==='draft')a=`<button class="pri" data-act="mv" data-to="posted" ${I}>Mark posted</button>`;
+  const types=slotsOf(k);
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><small style="color:var(--mute)">${esc(k.client+' · '+k.name)}</small><h2 style="overflow-wrap:anywhere">${esc(c.h)}</h2><p style="margin:4px 0 0"><span class="stg">${esc(SL[c.stage])}</span> <a href="https://www.instagram.com/${encodeURIComponent(c.id)}/">Instagram</a></p></div><button data-act="close" aria-label="Close">Close</button></div>
+  ${w.map(x=>`<div class="warn">${esc(x)}</div>`).join('')}<div class="acts">${a}</div>
+  <form id="edF"><div class="f2">
+   <div><label for="eN">Name</label><input id="eN" value="${esc(c.name||'')}" ${ro}></div>
+   <div><label for="eF">Followers</label><input id="eF" inputmode="numeric" value="${esc(c.followers||'')}" ${ro}></div>
+   <div><label for="eP">Type</label><select id="eP" ${ro}><option value="">—</option>${types.map(s=>`<option value="${esc(s.key)}" ${s.key===c.party?'selected':''}>${esc(s.label)}</option>`).join('')}<option value="other" ${c.party==='other'?'selected':''}>Not sure yet</option></select></div>
+   <div><label for="eS">Stage</label><select id="eS" ${ro}>${opt}</select></div>
+   <div><label for="eD">Visit / pick-up date</label><input id="eD" type="date" value="${esc(c.date||'')}" ${ro}></div>
+   <div><label for="eT">Time</label><input id="eT" type="time" value="${esc(c.time||'')}" ${ro}></div></div>
+  <label for="eA">Other preferred times</label><input id="eA" value="${esc(c.alts||'')}" ${ro}>
+  <label for="eC">Discount code</label><input id="eC" value="${esc(c.code||'')}" ${ro}>
+  <label for="eL">Post link</label><input id="eL" value="${esc(c.post||'')}" placeholder="https://www.instagram.com/reel/…" ${ro}>
+  <label for="eNo">Notes (details from the form, Tina's notes)</label><textarea id="eNo" ${ro}>${esc(c.notes||'')}</textarea>
+  <div class="acts"><button class="pri" ${ro}>Save changes</button></div></form>
+  <h3 style="margin-top:22px">Influencer notes</h3>${(()=>{const t=postTiming(k,c);return t?`<p><b>Posting:</b> ${esc(t)} <span class="hint">(worked out by the hub)</span></p>`:''})()}
+  <p class="hint">Anything out of the ordinary: tap what fits, add a line, then Add note. These stay with the creator for future campaigns.</p>
+  <div class="acts" id="ntTags">${NTAGS.map(t=>`<button type="button" data-act="ntag" ${I} data-to="${esc(t)}" aria-pressed="${(S.ntags||[]).includes(t)}" ${ro} style="${(S.ntags||[]).includes(t)?'background:var(--ink);color:var(--bg)':''}">${esc(t)}</button>`).join('')}</div>
+  <textarea id="ntT" placeholder="e.g. Arrived 40 min late and was rude to staff; the client told us on 12 Dec." ${ro}></textarea>
+  <div class="acts"><button class="pri" data-act="imnote" ${I} ${ro}>Add note</button></div>
+  <div class="log">${[].concat(c.imNotes||[]).slice().reverse().map(n=>`<div class="row"><div class="m">${n.tags&&n.tags.length?`<b>${esc(n.tags.join(' · '))}</b><br>`:''}${esc(n.text||'')}<div>${esc(who(n.by))}</div></div><time>${esc(ago(n.at))}</time></div>`).join('')||'<p class="empty">No notes yet.</p>'}</div>
+  <h3 style="margin-top:22px">History</h3><div class="log">${L.length?L.map(l=>`<div class="row"><div class="m">${esc(who(l.by))}: ${esc(l.text)}</div><time>${esc(ago(l.at))}</time></div>`).join(''):'<p class="empty">No changes yet.</p>'}</div>`;
+  d.classList.add('on');$('#shade').classList.add('on')}
+/* ---------- view switching ---------- */
+function render(){const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.display=S.viewAs?'flex':'none';if(S.viewAs)$('#viewTxt').textContent='Preview: you are seeing what '+(S.names[S.viewAs]||'this person')+' sees. Buttons do nothing here.'}
+  
+  const h=(location.hash||'').slice(1),cid=h.startsWith('c-')?h.slice(2):null,v=cid&&S.camps[cid]?'camp':h==='new'?'new':h==='team'?'team':'home';
+  if(v==='camp'&&cid!==S.cur)openCamp(cid);if(v!=='camp'&&S.cur)openCamp(null);
+  const k=C();$('#tabs').hidden=true;if(v==='camp'&&!S.tab)S.tab='s'+curStep(k,CR());$('#topGrid').hidden=!(v==='camp'&&(S.tab==='s4'||S.tab==='s5'||S.tab==='all'));$('#flagWrap').hidden=!(v==='camp'&&[].concat(k.flags||[]).length);
+  $('#crumb').innerHTML=v==='home'?'':'<a href="#campaigns">← All campaigns</a>';
+  $('#title').textContent=v==='camp'?k.client+' · '+k.name:v==='new'?'New campaign':'Influencer hub';
+  $('#sub').textContent=v==='camp'?[k.offer,k.location,k.cap?`Max ${k.cap} bookings a week`:''].filter(Boolean).join(' · '):v==='new'?'Fill in the brief form (or paste a brief you already have), check the brief and setup, then create. Then add the creators you invited.':'Every influencer campaign in one place. Staff run the campaigns; Tina approves every booking before it\'s confirmed.';
+  const kb=$('#kitBar');kb.hidden=v!=='camp';if(v==='camp'){const ks=k.kit||{},L=k.links||{},lk=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}">${t}</a>`:'';
+    kb.innerHTML=`<span class="pill">Kit: ${esc(KITS[ks.status]||'not requested')}</span>${[lk(L.form,'Sign-up form'),lk(L.tracker,'Influencer sheet'),lk(L.brief,'Brief doc'),lk(L.drafts,'Drafts folder')].filter(Boolean).join(' · ')}${!ks.status?' <button type="button" data-act="kitreq">Request campaign kit</button>':''}`}
+  for(const s of document.querySelectorAll('.view'))s.classList.remove('on');
+  if(v==='home'){$('#v-home').classList.add('on');renderHome()}
+  if(v==='new')$('#v-new').classList.add('on');if(v==='team'){$('#v-team').classList.add('on');renderTeam()}$('#teamLink').hidden=!(S.owner||S.viewAs)||!!S.viewAs;
+  if(v==='camp'){$('#v-'+S.tab).classList.add('on');for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===S.tab);
+    renderTop();renderToday();renderSignoff();renderBoard();renderMsgs();renderSetup();renderPages()}
+  if(v!=='camp')$('#stepBar').hidden=true;else renderSteps();
+  drawer()}
+function openCamp(cid){S.tab=null;if(logUn){logUn();logUn=null}if(chUn){chUn();chUn=null}S.cur=cid;S.log=[];S.ch=[];S.q='';$('#q').value='';S.open=null;
+  if(cid&&db)chUn=db.collection(`campaigns/${cid}/changes`).orderBy('at','desc').limit(30).onSnapshot(s=>{S.ch=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+  if(cid&&db)logUn=db.collection(`campaigns/${cid}/log`).orderBy('at','desc').limit(80).onSnapshot(s=>{S.log=s.docs.map(d=>d.data());render();names()},()=>{})}
+addEventListener('hashchange',()=>{if(location.hash==='#new')newForm();render();scrollTo(0,0)});
+
+/* ---------- writes ---------- */
+async function save(cid,id,patch,text){if(!db){toast('Not connected: changes are not saved.');return false}
+  try{await db.doc(`campaigns/${cid}/creators/${id}`).update({...patch,at:Date.now(),by:S.me||''});
+    if(text)await db.collection(`campaigns/${cid}/log`).add({h:id,text,by:S.me||'',at:Date.now()});return true}
+  catch(e){if(e?.code==='invalid_argument'){S.write=false;toast('You have view-only access. Ask Tina to make you a Contributor.')}else toast('Could not save. Try again.');render();return false}}
+async function copy(t){if(/\{[^{}\n]{1,60}\}/.test(t))toast('Heads up: the message still has blanks in {brackets}.');
+  try{await navigator.clipboard.writeText(t);if(!/\{[^{}\n]{1,60}\}/.test(t))toast('Copied. Paste it into the DM.')}catch{toast('Copy blocked: select the text and copy it by hand.')}}
+function formPatch(){const v=id=>$('#'+id).value.trim();return{name:v('eN'),followers:+v('eF').replace(/[^\d]/g,'')||0,party:v('eP'),stage:v('eS'),date:v('eD'),time:v('eT'),alts:v('eA'),code:v('eC'),post:v('eL'),notes:v('eNo')}}
+async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='ntag'){if(a==='viewas'||a==='exitview');else{toast('Preview only: '+(S.names[S.viewAs]||'they')+' would see this. Nothing was saved.');return}}
+  if(a==='viewas'){S.viewAs=id;S.realMe=S.me;S.me=id;S.owner=false;applyAccess();location.hash='';render();scrollTo(0,0);return}
+  if(a==='exitview'){S.me=S.realMe;S.owner=true;S.viewAs=null;applyAccess();render();return}
+  cid=cid||S.cur;const k=C(cid),c=id&&byId(cid,id);
+  if(a==='close'){S.open=null;drawer();return}
+  if(a==='copyform')return copy(fill(k.tpl?.form,k,c));
+  if(a==='copyconf')return copy(fill(k.tpl?.confirm,k,c));   if(a==='copyinv')return copy(fill(k.tpl?.invite,k,c));
+  if(a==='takeover'){if(!db)return;try{await db.doc('campaigns/'+cid).update({runBy:S.me||''});toast("You're now running this campaign.")}catch{toast('Could not save.')}return}
+  if(a==='status'){if(!db)return;const done=k.status!=='done';try{await db.doc('campaigns/'+cid).update({status:done?'done':'active'});toast(done?'Campaign marked finished.':'Campaign reopened.')}catch{toast('Could not save.')}return}
+  if(a==='skipstep'){if(!S.owner||!db||!k)return;const n=curStep(k,S.cr[cid]||[]);if(n!==2)return;if(S.skipArm!==cid){S.skipArm=cid;render();setTimeout(()=>{if(S.skipArm===cid){S.skipArm=null;render()}},6000);return}S.skipArm=null;
+    const ov={by:S.me||'',at:Date.now(),override:true};const ksx=(k.kit||{}).status;const up={...(!ksx||ksx==='requested'||ksx==='building'?{kit:{...(k.kit||{}),status:'ready',at:Date.now()}}:{}),factsOK:signed(k,'factsOK')?k.factsOK:ov,tplOK:signed(k,'tplOK')?k.tplOK:ov};
+    try{await db.doc('campaigns/'+cid).update(up);await db.collection(`campaigns/${cid}/log`).add({h:'',text:`skipped step ${n} (${STEPS[n-1][0]}) as an override`,by:S.me||'',at:Date.now()});toast('Skipped. Logged as your override.')}catch{toast('Could not save.')}return}
+  if(a==='rvdone'){if(!db||!k)return;const rv=[].concat(k.review||[]);const i=+id;if(!rv[i])return;rv[i]={...rv[i],status:'done',sBy:S.me||'',sAt:Date.now(),manual:true};
+    try{await db.doc('campaigns/'+cid).update({review:rv});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'updated a brief-check item: '+String(rv[i].text||rv[i].item||'').slice(0,120),by:S.me||'',at:Date.now()});toast('Marked as updated.')}catch{toast('Could not save.')}return}
+  if(a==='rvfix'||a==='rvfixall'||a==='rvskip'){if(!db||!k)return;const rv=[].concat(k.review||[]);const idx=a==='rvfixall'?rv.map((x,i)=>!x.status?i:-1).filter(i=>i>=0):[+id];if(!idx.length)return;
+    const st=a==='rvskip'?'skipped':'fixing';for(const i of idx)if(rv[i])rv[i]={...rv[i],status:st,sBy:S.me||'',sAt:Date.now()};
+    try{await db.doc('campaigns/'+cid).update({review:rv,...(st==='fixing'?{kit:{...(k.kit||{}),status:'update_requested',at:Date.now(),by:S.me||''}}:{})});
+      if(st==='fixing'){const txt='Fix from Claude\'s brief check:\n'+idx.map(i=>'- '+(rv[i].text||rv[i].item)).join('\n');const cr2=await db.collection(`campaigns/${cid}/changes`).add({text:txt.slice(0,4000),status:'open',source:'review',items:idx,by:S.me||'',at:Date.now()});
+        await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked Claude to fix ${idx.length} brief-check item${idx.length>1?'s':''}`,by:S.me||'',at:Date.now()});ping($('#rvBox'),`[Influencer Hub] New brief change request: campaigns/${cid}/changes/${cr2&&cr2.id||''}. Review it as the hub's cloud reviewer.`,cid);toast('Sent to Claude. It updates the brief, form and messages within about 30 minutes.')}
+      else toast('Marked not needed.')}catch{toast('Could not save.')}return}
+  if(a==='kitprob'){if(!db||!k)return;const t=$('#kpT').value.trim();if(t.length<5){toast('Describe the problem first.');return}
+    try{const r=await db.collection(`campaigns/${cid}/changes`).add({text:'Sign-up form / sheet: '+t.slice(0,3900),status:'open',source:'kit',by:S.me||'',at:Date.now()});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'reported a sign-up form / influencer sheet problem: '+t.slice(0,80),by:S.me||'',at:Date.now()});
+      $('#kpT').value='';ping($('#kpBox'),`[Influencer Hub] Sign-up form / influencer sheet problem: campaigns/${cid}/changes/${r&&r.id||''}. Review it as the hub's cloud reviewer.`,cid);toast('Reported. Claude fixes it within about 30 minutes.')}catch{toast('Could not save.')}return}
+  if(a==='fillfact'){if(!db||!k)return;const i=+id,inp=$('#ff'+i),v=inp&&inp.value.trim();if(!v){toast('Type the missing detail first.');return}const f=[].concat(k.facts||[]);if(!f[i])return;f[i]={...f[i],v};
+    try{await db.doc('campaigns/'+cid).update({facts:f,factsOK:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`filled in ${f[i].label}: ${v.slice(0,60)}`,by:S.me||'',at:Date.now()});toast('Saved. The client lead signs off again.')}catch{toast('Could not save.')}return}
+  if(a==='kitok'){if(!db||!k||!amMgr(k))return;try{await db.doc('campaigns/'+cid).update({kitOK:{by:S.me||'',at:Date.now()}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'signed off: the sign-up form and influencer sheet are ready',by:S.me||'',at:Date.now()});toast('Signed off.')}catch{toast('Could not save.')}return}
+  if(a==='mkmgr'){if(!db||!k)return;try{await db.doc('campaigns/'+cid).update({manager:S.me||'',kitOK:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'is now the influencer manager',by:S.me||'',at:Date.now()});toast("You're the influencer manager now.")}catch{toast('Could not save.')}return}
+  if(a==='factsok'){if(!db||!k||!amLead(k))return;try{await db.doc('campaigns/'+cid).update({factsOK:{by:S.me||'',at:Date.now()}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'signed off: information and messaging are correct',by:S.me||'',at:Date.now()});toast('Signed off.')}catch{toast('Could not save.')}return}
+  if(a==='mklead'){if(!db||!k)return;try{await db.doc('campaigns/'+cid).update({lead:S.me||'',factsOK:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'is now the client lead',by:S.me||'',at:Date.now()});toast("You're the client lead now.")}catch{toast('Could not save.')}return}
+  if(a==='moreinv'){if(!db||!k)return;const cr=S.cr[cid]||[],o=openSlots(k,cr),n=moreN(k,cr);
+    const rb=$('#miWhy');if(!rb||rb.hidden){S.miOpen=true;render();setTimeout(()=>$('#miWhy')?.focus(),50);return}const why=rb.value.trim()||'Not enough interest';S.miOpen=false;
+    try{await db.doc('campaigns/'+cid).update({inviteReq:{n,open:o,reason:String(why).slice(0,300),status:'open',by:S.me||'',at:Date.now()}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked for ${n} more invites: ${String(why).slice(0,80)}`,by:S.me||'',at:Date.now()});
+      ping($('#stepBar'),`[Influencer Hub] More invites requested: campaigns/${cid} (${n} creators). Review it as the hub's cloud reviewer.`,cid);toast(`Requested ${n} more creators. Claude shortlists them; Tina checks before invites go out.`)}catch{toast('Could not save.')}return}
+  if(a==='kitreq'){if(!db)return;try{await db.doc('campaigns/'+cid).update({kit:{status:'requested',by:S.me||'',at:Date.now()}});toast('Kit requested.')}catch{toast('Could not save.')}return}
+  if(a==='tplok'){if(!S.owner||!db)return;try{const first=!CR().some(x=>x.stage!=='out')&&!(k.inviteReq&&['open','working','with_codex'].includes(k.inviteReq.status));await db.doc('campaigns/'+cid).update({tplOK:{by:S.me||'',at:Date.now()},...(first?{inviteReq:{n:Math.min(50,Math.max(10,slotTotal(k)*10)),open:slotTotal(k),reason:'First shortlist (starts automatically after sign-off)',status:'open',by:'auto',at:Date.now()}}:{})});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'approved the message templates',by:S.me||'',at:Date.now()});toast('Messages approved.')}catch{toast('Could not save.')}return}
+  if(a==='okall'){if(!S.owner||!db)return;if(!S.okAll){S.okAll=true;render();setTimeout(()=>{S.okAll=false;render()},6000);return}S.okAll=false;const L=CR().filter(x=>x.stage==='shortlist');try{for(const x of L)await db.doc(`campaigns/${cid}/creators/${x.id}`).update({stage:'to_invite',at:Date.now(),by:S.me||''});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`approved ${L.length} shortlisted creators to invite`,by:S.me||'',at:Date.now()});toast(`${L.length} approved: they're in "Invites to send".`)}catch{toast('Could not save.')}return}
+   if(a==='edopen'){S.editing=to;render();setTimeout(()=>$('#edT')?.focus(),50);return}
+  if(a==='edcancel'){S.editing=null;render();return}
+  if(a==='edsave'){if(!amLead(k)||signed(k,'factsOK')){toast('Only the client lead can edit, before signing off.');return}const v=($('#edT')?.value||'').trim();if(!v){toast('The message is empty.');return}
+    if(v===((k.tpl||{})[to]||'').trim()){S.editing=null;render();return}
+    try{await db.doc('campaigns/'+cid).update({tpl:{...(k.tpl||{}),[to]:v.slice(0,6000)},tplOK:null,msgEdited:{by:S.me||'',at:Date.now(),which:to}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`client lead edited the ${({invite:'invite',form:'sign-up form reply',confirm:'booking confirmation',reject:'polite no'})[to]} message`,by:S.me||'',at:Date.now()});S.editing=null;render();toast("Saved. Tina's sign-off will be needed again.")}catch{toast('Could not save.')}return}
+  if(a==='rewrite'){S.tab='s2';render();rewrite();return}
+  if(!c)return;
+  if(a==='ntag'){const t=to;S.ntags=S.ntags||[];S.ntags=S.ntags.includes(t)?S.ntags.filter(x=>x!==t):[...S.ntags,t];const keep=$('#ntT')?.value||'';const dd=$('#dr');dd.dataset.id='';drawer();if($('#ntT'))$('#ntT').value=keep;return}
+  if(a==='imnote'){const txt=($('#ntT')?.value||'').trim(),tags=S.ntags||[];if(!txt&&!tags.length){toast('Tap a tag or write a line first.');return}
+    const n={tags,text:txt.slice(0,1000),by:S.me||'',at:Date.now()};if(await save(cid,id,{imNotes:[...[].concat(c.imNotes||[]),n]},`note on ${c.h}: ${[...tags,txt].filter(Boolean).join(' · ').slice(0,80)}`)){S.ntags=[];toast('Note added.')}return}
+  if(a==='mv'){if(to==='to_invite'&&!S.owner){toast('Only Tina can approve invites.');return}if(to==='posted'&&!/^https:\/\//.test(c.post||'')){toast('Add the post link first.');S.open={cid,id};drawer();return}
+    const ts=to==='posted'&&!c.postedAt?{postedAt:Date.now()}:to==='picked'&&!c.visitedAt?{visitedAt:Date.now()}:{};if(await save(cid,id,{stage:to,...ts},`${c.h} → ${SL[to]}`))toast(`${c.h}: ${SL[to]}`);return}
+  if(a==='propose'){const fp=S.open?.id===id&&$('#edF')?formPatch():{};delete fp.stage;const x={...c,...fp};
+    const miss=[!x.party&&'type',!pd(x.date)&&'date',!x.time&&'time'].filter(Boolean);if(miss.length){toast('Fill in '+miss.join(', ')+' first.');return}
+    if(k.cap&&weekCount(cid,x.date,id)>=k.cap&&!x.notes){toast('That week is full. Add a note explaining why, or pick another time.');return}
+    if(await save(cid,id,{...fp,stage:'proposed'},`proposed ${c.h} for ${fD(x.date)} ${fT(x.time)} (${pLabel(k,x.party)||'type not set'})`))toast('Sent to Tina.');return}
+  if(a==='approve'){if(!S.owner)return;if(await save(cid,id,{stage:'approved'},`approved ${c.h} for ${fD(c.date)} ${fT(c.time)}`))toast('Approved. The team will send the confirmation.');return}
+  if(a==='sendback'){const n=$('#eNo'),note=(n?.value||'').trim();if(!note||note===(c.notes||'').trim()){toast("Write your note in the Notes box first, then press Send back.");n?.focus();return}
+    if(await save(cid,id,{stage:'booked',notes:note},`sent ${c.h} back: ${note.slice(0,80)}`))toast('Sent back to the team.')}}
+document.addEventListener('click',e=>{const t=e.target;
+  const hl=t.closest('a[href^="#"]');if(hl){e.preventDefault();location.hash=hl.getAttribute("href");return}
+  const o=t.closest('[data-open]');if(o){S.open={cid:o.dataset.cid||S.cur,id:o.dataset.open};drawer();return}
+  const tg=t.closest('[data-tabgo]');if(tg){e.preventDefault();S.tab=tg.dataset.tabgo;render();return}
+  const sp=t.closest('[data-step]');if(sp){S.tab='s'+sp.dataset.step;render();return}
+  const b=t.closest('[data-act]');if(b){e.preventDefault();act(b.dataset.act,b.dataset.cid,b.dataset.id,b.dataset.to);return}
+  const tb=t.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;render();return}
+  const cp=t.closest('[data-copy]');if(cp){const el=$('#'+cp.dataset.copy);copy('value' in el?el.value:el.textContent)}
+  if(t.id==='shade'){S.open=null;drawer()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open){S.open=null;drawer()}});
+document.addEventListener('submit',async e=>{e.preventDefault();if(S.viewAs){toast('Preview only: nothing was saved.');return};const f=e.target.id;
+  if(f==='edF'){const o=S.open,c=o&&byId(o.cid,o.id);if(!c)return;const p=formPatch();
+    if(p.stage==='approved'&&c.stage!=='approved'&&!S.owner){toast('Only Tina can approve.');return}
+    const ch=Object.keys(p).filter(x=>String(p[x]??'')!==String(c[x]??''));if(!ch.length){toast('No changes.');return}
+    if(await save(o.cid,c.id,p,ch.includes('stage')?`${c.h} → ${SL[p.stage]}`:`updated ${c.h} (${ch.join(', ')})`)){document.activeElement?.blur();toast('Saved.')}}
+  if(f==='sForm'&&db&&S.cur){try{await db.doc('campaigns/'+S.cur).update((x=>({...x,brief:$('#sBriefT').value.slice(0,60000),...(JSON.stringify(x.tpl)!==JSON.stringify({invite:'',form:'',confirm:'',...(C().tpl||{})})?{tplOK:null,factsOK:null}:{}),...(['offer','location','deliverables','postDays','cap','slots','facts','rules'].some(f=>JSON.stringify(x[f]??'')!==JSON.stringify(C()[f]??''))?{factsOK:null}:{})}))(readFields('s',C())));document.activeElement?.blur();toast('Setup saved.');render()}catch{toast('Could not save.')}}
+  if(f==='nForm'){if(!db){toast('Not connected.');return}const d=readFields('n');if(!d.client||!d.name){toast('Add the client and campaign name.');return}
+    let id=slug(d.client+' '+d.name)||'campaign';if(S.camps[id])id+='-'+Date.now().toString(36).slice(-4);
+    const it=MODE==='form'?readIntake():null;const must=(S.review||[]).filter(x=>x.level==='must');
+    if(must.length&&!S.subOK){S.subOK=true;toast(`${must.length} must-fix item${must.length>1?'s are':' is'} still open. Press Submit again to send it anyway; Tina will see them.`);return}
+    const handles=s=>lines(s).map(x=>(/@?([a-z0-9._]{1,30})/i.exec(x)||[])[1]).filter(Boolean).map(x=>x.toLowerCase());
+    if(it&&it.avoid)d.block=[...new Set([...(d.block||[]),...handles(it.avoid)])];
+    try{await db.doc('campaigns/'+id).set({...d,brief:$('#nBrief').value.slice(0,60000),...(it&&Object.keys(it).length?{intake:it}:{}),review:S.review||[],kit:{status:'requested',by:S.me||'',at:Date.now()},lead:S.me||'',factsOK:null,status:'active',runBy:S.me||'',by:S.me||'',at:Date.now()});
+      ping($('#nForm'),`[Influencer Hub] New brief submitted: campaigns/${id} (${d.client} · ${d.name}). Review it as the hub's cloud reviewer.`,id);
+      for(const x of it?handles(it.reach):[])await db.doc(`campaigns/${id}/creators/${x}`).set({h:'@'+x,stage:'shortlist',notes:'Requested in the brief.',at:Date.now(),by:S.me||''});
+      if(it)await saveClient(it);await db.collection(`campaigns/${id}/log`).add({h:'',text:'submitted the brief and requested the campaign kit',by:S.me||'',at:Date.now()});S.review=[];S.subOK=false;$('#nBrief').value='';$('#iReview').innerHTML='';if(it){try{localStorage.removeItem('hubIntake')}catch{}}S.tab='pipeline';location.hash='#c-'+id;toast('Brief submitted. Tina and Claude have been notified; the kit is on its way.')}catch{toast('Could not create the campaign.')}}
+  if(f==='chF'&&db&&S.cur){const t=$('#chT').value.trim();if(t.length<5){toast('Describe the change first.');return}
+    try{const cid=S.cur,cr=await db.collection(`campaigns/${cid}/changes`).add({text:t.slice(0,4000),status:'open',by:S.me||'',at:Date.now()});ping($('#chF'),`[Influencer Hub] New brief change request: campaigns/${cid}/changes/${cr&&cr.id||''}. Review it as the hub's cloud reviewer.`,cid);await db.doc('campaigns/'+S.cur).update({kit:{...(C().kit||{}),status:'update_requested',at:Date.now(),by:S.me||''}});
+      await db.collection(`campaigns/${S.cur}/log`).add({h:'',text:'requested a brief change: '+t.slice(0,80),by:S.me||'',at:Date.now()});$('#chT').value='';toast('Change submitted. Claude updates the kit at the next check.')}catch{toast('Could not submit.')}}
+  if(f==='addF'){if(!db||!S.cur)return;const rs=lines($('#addT').value).map(l=>{const m=/@?([a-z0-9._]{1,30})(?:[\s,;|]+([\d.,]+)\s*(k|m)?)?/i.exec(l);if(!m)return null;let n=parseFloat((m[2]||'').replace(/,/g,''))||0;if(m[3])n*=m[3].toLowerCase()==='k'?1e3:1e6;return{h:m[1].toLowerCase(),n:Math.round(n)}}).filter(Boolean);
+    const fresh=rs.filter((r,i)=>!byId(S.cur,r.h)&&rs.findIndex(x=>x.h===r.h)===i);if(!fresh.length){toast(rs.length?'They are all on the list already.':'Enter at least one @handle.');return}
+    try{for(const r of fresh)await db.doc(`campaigns/${S.cur}/creators/${r.h}`).set({h:'@'+r.h,followers:r.n,stage:'invited',at:Date.now(),by:S.me||''});
+      await db.collection(`campaigns/${S.cur}/log`).add({h:'',text:`added ${fresh.length} creator${fresh.length>1?'s':''}`,by:S.me||'',at:Date.now()});$('#addT').value='';toast(`Added ${fresh.length}.`)}catch{toast('Could not add all of them.')}}});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderBoard()});
+$('#mPick').addEventListener('change',()=>{const k=C();$('#mConf').textContent=fill(k.tpl?.confirm,k,byId(S.cur,$('#mPick').value))});
+$('#mine').addEventListener('change',e=>{S.mine=e.target.checked;try{localStorage.setItem('hubMine',S.mine?'1':'')}catch{}renderHome()});
+try{S.mine=!!localStorage.getItem('hubMine');$('#mine').checked=S.mine}catch{}
+
+/* ---------- new campaign from brief ---------- */
+const IN=[
+ ['A','Part A: Essentials (every campaign)',[
+  ['brand','Brand / venue name'],['handle','Brand Instagram handle (to tag / collab)'],['cname','Campaign name (optional)'],
+  ['oneline','One line: what we want creators to share','e.g. Come try our new brunch menu and share your honest experience'],
+  ['how','How creators take part','visit / product delivery / event / other'],['address','Location address (if visit or event)'],
+  ['offer','What creators get (offer), if no tiers','e.g. $60 food & drink credit, +1 guest'],['redeem','How the offer is redeemed','pick one or describe',0,'redeemOpts'],
+  ['deliv','What creators must post (deliverables), if no tiers','e.g. 1 Instagram Reel, collab post with @brand',1],
+  ['tiers','Creator tiers or groups with different terms','e.g. Tier A: $150 credit + 2 Reels; Tier B: $60 credit + 1 Reel',1],
+  ['deadline','Posting deadline','e.g. within 7 days of visit and/or by 15 Dec 2026'],['lang','Brief language','English / 中文 / other'],['source','Client\'s own brief or source links (optional)','paste links to the client\'s brief, emails or decks',1],
+  ['count','Creators wanted: how many'],['niche','Type / niche','e.g. Sydney foodies, families, students'],['minf','Minimum followers'],['area','Area they should be based in'],
+  ['reach','Creators you want us to reach out to (@handles, one per line)','',1],['avoid','Creators to avoid (@handles, one per line)','',1],['drafts','Drafts needed?','yes / no; if yes, where to send them and how many days before posting']]],
+ ['B','Part B: Standard (fill if you know it)',[
+  ['why','Why this campaign / what\'s happening','new opening, new menu, seasonal, slow weekday traffic…',1],['sell','Key selling points, in priority order (one per line)','',1],
+  ['hero','Products / dishes: hero (must show)'],['nice','Products / dishes: also nice to show'],['vibe','Content direction / vibe','cosy, fun, aesthetic, family…'],
+  ['dates','Dates / scheduling (visit, order or delivery)','e.g. Mon–Thu 11am–3pm, 1–20 Dec / send 3 preferred times',1],
+  ['ordering','Ordering rules (if creators order themselves)','which menu, which store, pick-up or delivery, items that must be included',1],
+  ['booking','Booking rules','e.g. max 2 visits a week, weekdays only'],['guests','Guests allowed'],
+  ['tags','Required tags / hashtags / location tag'],['disclosure','Disclosure wording','e.g. #gifted or Paid partnership label']]],
+ ['C','Part C: Advanced (franchise / brand-led campaigns)',[
+  ['mandatory','Mandatory message (must be said or shown)','',1],['must','Must say / must show (one per line)','',1],['never','Never say / never show (one per line)','',1],
+  ['showcase','Product showcase requirements','e.g. show the cheese pull in the first 3 seconds',1],['shots','Required shots / moments (one per line)','',1],
+  ['usage','Usage rights / whitelisting / boosting'],['excl','Exclusivity'],['assets','Brand assets / links to provide','',1],
+  ['dnm','Do-not-mention (competitors, prices, promotions ending)'],['other','Other notes (internal unless plainly for creators)','',1]]]];
+let MODE='form';
+function showReview(){const r=S.review||[];$('#iReview').innerHTML=r.length?`<div class="box" style="margin:14px 0 0;border-color:var(--wa)"><h3>Brief check</h3><p class="hint">What an experienced campaign manager would ask before briefing creators.</p>${r.map(x=>`<div class="row"><div class="m"><b>${esc(x.item)}</b><div>${esc(x.why||'')}</div></div><span class="stg ${x.level==='must'?'':'g'}">${x.level==='must'?'Must fix':'Nice to have'}</span></div>`).join('')}</div>`:''}
+const NOHOOK='No clear hook in the brief, so the invite was left blank. Add 1–2 specific selling points and rewrite, or ask Tina.';
+function intakeHTML(v){return IN.map(([p,t,fs],i)=>`<details class="box" style="padding:0 14px 14px;margin:12px 0" ${i<1?'open':''}><summary style="padding:14px 0;cursor:pointer"><b>${esc(t)}</b></summary>${fs.map(([id,l,ph,big,dl])=>`<label for="i_${id}">${esc(l)}</label>${big?`<textarea id="i_${id}" placeholder="${esc(ph||'')}">${esc(v[id]||'')}</textarea>`:`<input id="i_${id}" placeholder="${esc(ph||'')}" value="${esc(v[id]||'')}"${dl?` list="${dl}"`:''}>`}`).join('')}</details>`).join('')}
+const REDEEM=['Just come in: the credit is applied at the venue','Discount code (we send it with the confirmation)'];
+const CF=['brand','handle','address','redeem','guests','tags','disclosure','dnm','niche','minf','area','drafts','lang','avoid'];
+function clientOpts(){const sel=$('#iClient');if(!sel)return;const cur=sel.value;const cs=Object.entries(S.clients||{}).sort((a,b)=>(a[1].brand||a[0]).localeCompare(b[1].brand||b[0]));
+  sel.innerHTML='<option value="">New client</option>'+cs.map(([id,c])=>`<option value="${esc(id)}">${esc(c.brand||id)}</option>`).join('');sel.value=cs.some(([id])=>id===cur)?cur:''}
+function useClient(id){const c=(S.clients||{})[id];if(!c)return;for(const k of CF){const e=$('#i_'+k);if(e&&c[k])e.value=c[k]}saveDraft();$('#iClientNote').textContent=`Filled in ${c.brand||id}'s usual details from past campaigns. Change anything that's different this time.`}
+async function saveClient(it){if(!db||!it||!it.brand)return;const id=slug(it.brand);if(!id)return;const o={};for(const k of CF)if(it[k]&&!/^tbc$/i.test(it[k]))o[k]=it[k];
+  try{await db.doc('clients/'+id).set({...((S.clients||{})[id]||{}),...o,at:Date.now(),by:S.me||''})}catch{}}
+function readIntake(){const o={};for(const[, ,fs]of IN)for(const[id]of fs){const e=$('#i_'+id);if(e&&e.value.trim())o[id]=e.value.trim()}return o}
+function intakeText(o){return IN.map(([p,t,fs])=>{const r=fs.filter(([id])=>o[id]).map(([id,l])=>`${l}: ${o[id]}`);return r.length?`== ${t} ==\n${r.join('\n')}`:''}).filter(Boolean).join('\n\n')}
+function saveDraft(){try{localStorage.setItem('hubIntake',JSON.stringify(readIntake()))}catch{}}
+function loadDraft(){try{return JSON.parse(localStorage.getItem('hubIntake')||'{}')}catch{return{}}}
+function setMode(m){MODE=m;$('#mdForm').classList.toggle('pri',m==='form');$('#mdPaste').classList.toggle('pri',m==='paste');
+  const built=!!$('#nBrief').value.trim();
+  $('#iForm').hidden=m!=='form';$('#briefBox').hidden=m==='form'&&!built;$('#nForm').hidden=m==='form'&&!built;
+  $('#briefH').textContent=m==='form'?'2. Check the creator brief':'1. Paste the brief';
+  $('#briefHint').textContent=m==='form'?'Written from your answers. Edit anything here; this is the brief creators will see. Copy it into the client\'s Google Doc when it\'s right.':'Paste the whole approved brief. Claude fills in the setup below from it; you check and fix it before creating the campaign. Nothing is sent to anyone.';
+  $('#nForm h3').textContent=m==='form'?'3. Check the setup':'2. Check the setup';$('#nFill').hidden=!sample||m==='form'}
+function newForm(){$('#nFields').innerHTML=fieldsHTML({cap:0,postDays:7},'n');$('#nStatus').textContent='';$('#iStatus').textContent='';$('#iFields').innerHTML=intakeHTML(loadDraft());setMode(MODE)}
+function setupFrom(r){r=r||{};return{client:r.client||'',name:r.name||'',offer:r.offer||'',location:r.location||'',deliverables:[].concat(r.deliverables||[]),postDays:r.postDays??7,cap:r.cap??0,
+  slots:[].concat(r.slots||[]).filter(s=>s&&s.label).map((s,i)=>({key:slug(s.label)||'type'+i,label:String(s.label),n:+s.n||1})),rules:[].concat(r.rules||[]),facts:[].concat(r.facts||[]).map(l=>({label:String(l).replace(/:/g,' '),v:''})),
+  hook:String(r.hook||''),block:[].concat(r.block||[]).map(h=>String(h).replace(/^@/,'').toLowerCase()),links:r.links||{},tpl:r.tpl||{}}}
+const KIT=`MESSAGE RULES (the agency's campaign kit standard)
+- Facts come only from the brief. Copy the offer, limits, deliverables, collab handles and deadline word for word, identical across all three messages. Never invent hooks, hashtags, rules or perks.
+- First find the hook: the single strongest, genuinely specific reason a creator would want to take part (a hero dish, a concept, a regional style, a rare promotion, a cultural story, a first-in-Sydney), plus 1-2 supporting points, plus 2-4 highlight points for the confirmation. If the brief has no real hook (only "great food", "authentic", "delicious"), return an empty hook and an empty invite, and still write the other two.
+- Invite (first DM) is marketing, not admin: it makes a creator want to take part. No form link, no full brief. Shape:
+Hi! We'd love to invite you to visit {Brand} {one fitting emoji}   (adapt the wording for pick-up, delivery or events)
+{Hook: 1-2 sentences, lead with what's distinctive} {emoji}
+{Supporting point: 1 sentence on the experience, hero product or why now} {emoji}
+{credit emoji} {offer, exact, incl. limits}
+📍 {location}
+📅 {visit period or scheduling rule}
+*Content to be posted within X days of your visit.
+Deliverables:
+• {each required deliverable, exact; collab handles exact}
+{optional asks clearly marked as optional, never mixed with required}
+Let me know if you're interested! 😊
+- Form-link reply, this shape: "Hi lovely! Thank you so much for your interest 💛" / blank line / "Please fill in this form with your preferred date, time and number of guests: {form link}" (drop guests when no guests are allowed; say pick-up instead of visit when relevant) / blank line / "We'll check the details with the client and confirm your booking with you here. Thank you!"
+- Booking confirmation is a practical content brief, sent only after approval. Shape:
+Hi {name}! Your visit to {Brand} {location} is confirmed for {date} at {time} ✨   (pick-up or delivery wording when relevant)
+📍 {full address, or the missing fact's placeholder}
+{credit emoji} {offer}. {redemption or arrival instructions from the brief; {code} if a discount code is used}
+Please help highlight the following in your content ☺️
+{emoji} {highlight 1: the main campaign message}
+{emoji} {highlights 2-4 only if the brief supports them}
+{do's, don'ts or draft review only if the brief has them; drafts link as {drafts link}}
+Deliverables (please post within X days of your visit):
+• {required deliverables}
+{optional asks, clearly marked}
+Please reply to acknowledge the booking and brief. Thank you, and enjoy your visit!
+- Natural Australian English unless the brief's language says otherwise; friendly, polished, commercially aware. About one emoji per line at most. No corporate phrasing, no generic praise, no exaggeration beyond the brief. Phone-screen short.
+- In the final templates, only these placeholders may stay in curly brackets: {name} {date} {time} {code} {party} {form link} {drafts link}, and one per missing fact using the fact's label, e.g. {Store full address}. Fill everything the brief states.
+`;
+const SETUP_SHAPE=`"setup":{"hook":"the hook used in the invite, or empty if the brief has none","client":"brand name","name":"short campaign name","offer":"what each creator gets, one line","location":"where creators visit or pick up","deliverables":["one item per deliverable"],"postDays":number or null (days after the visit to post),"cap":number or null (max bookings per week),"slots":[{"label":"kind of creator or group","n":number}] (how many creators of each kind; one entry if there is no split),"rules":["short practical rules for the team: approval steps, scheduling limits, must-include items, internal notes"],"facts":["labels of facts marked TBC or missing that are needed before confirming a booking, e.g. Store full address"],"block":["handles of creators to avoid"],"links":{"form":"","drafts":"","brief":""},"tpl":{"invite":"first Instagram DM inviting a creator","form":"short reply to a creator who said yes, giving the sign-up form as {form link}","confirm":"booking confirmation sent after approval"}}
+Messages in setup.tpl follow the message rules below.
+${KIT}`;
+const PROMPT=`You turn an influencer campaign brief into setup fields for a team's booking tracker. Use only facts stated in the brief. When the brief does not say, leave the field empty ("" / [] / null). Never invent prices, dates, addresses, codes, links or handles.
+Return only JSON: {${SETUP_SHAPE.replace(/^"setup":/,'"setup":')}}
+BRIEF:
+"""
+`;
+const BUILD=`You write influencer briefs for a Sydney social media agency. Below is a filled intake form. Produce (1) the creator-facing brief and (2) setup fields for the team's booking tracker.
+BRIEF RULES
+- Title: "<Brand> — Influencer Brief" plus the campaign name if given. No "Draft" banners or dates.
+- Seven sections in this order, in Markdown: 1 Campaign overview; 2 Key messages; 3 What to create; 4 Deliverables; 5 Visit / participation (call it "How to take part" for delivery or events); 6 What you get ("Compensation" only if a fee is stated); 7 Deadlines. Size follows what was filled: only Part A filled = light brief, merge thin sections, about one page; any Part C field filled = add a "Rules & approvals" block after section 7 with Required / Please avoid items.
+- Every instruction must trace to a field. Never fill a blank with a guess; no invented hooks, shots, hashtags, claims, dates or rules. Keep required vs optional wording exactly ("preferred" never becomes "must"). Copy handles, tags, product names, addresses and dates exactly. Keep every limit, tier, deadline and approval rule.
+- A field written TBC stays TBC, shown as **TBC** in bold.
+- Not in the creator brief: "Creators wanted" fields, other internal notes, fees being negotiated. Booking rules go in section 5 as creator-facing rules. Drafts go in section 7. Do not put a sign-up form link in the brief.
+- Friendly, clear, second person. Write it in the language named in "Brief language" (default English; two languages = full English first, then the full second version after a divider).
+- gaps: at most 5 short lines on anything material that is TBC or contradictory; [] if none.
+SETUP RULES: use only facts in the form; empty when not stated. Put internal notes (creators wanted, other notes) into setup.rules. Handles under "Creators to avoid" go in setup.block. Put client source links into setup.links.brief only if it is a single https link to the client's brief.
+REVIEW: check the form the way an experienced influencer campaign manager would before briefing creators. List what is missing, vague or contradictory. level "must" = the campaign cannot run or creators would be confused without it (e.g. no clear offer or how to redeem it, deliverables without collab handle, visit campaign without address or visit window, no posting deadline, booking limit without scheduling rule, tiers without terms, offer or deadline contradicting elsewhere). level "should" = the brief would be clearly better (e.g. no real hook or selling points, no hero product, no content direction, no tags/disclosure, drafts not specified, no creator profile for the shortlist). Items written TBC count as known-unknowns: list them as "should" with why it matters. Max 8 items, most important first. Do not list things that are fine.
+Return only JSON: {"brief":"the full brief in Markdown","gaps":["..."],"review":[{"level":"must or should","item":"short label","why":"one line: what to add and why"}],${SETUP_SHAPE}}
+INTAKE FORM:
+"""
+`;
+$('#nFill').addEventListener('click',async()=>{const b=$('#nBrief').value.trim();if(b.length<40){toast('Paste the brief first.');return}
+  const btn=$('#nFill');btn.disabled=true;$('#nStatus').textContent='Reading the brief… about 20 seconds.';
+  try{const r=await sample.json(PROMPT+b.slice(0,40000)+'\n"""',{modelTier:'default'});
+    const d=setupFrom(r.setup||r);$('#nFields').innerHTML=fieldsHTML(d,'n');$('#nStatus').textContent='Filled in. Check every field against the brief before creating.'+(d.hook?'':' '+NOHOOK)}
+  catch(e){$('#nStatus').textContent=e?.code==='not_granted'?'Claude is not available here: fill in the fields by hand.':'Could not read the brief. Try again, or fill in by hand.';if(e?.code==='not_granted')btn.hidden=true}
+  finally{btn.disabled=false}});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m)setMode(m.dataset.mode);if(e.target.closest('#sRewrite'))rewrite()});
+async function rewrite(){const k=C(),st=$('#sRwStatus'),b=$('#sBriefT').value.trim();if(!k)return;
+  if(!sample){st.textContent='Claude is not available here.';return}if(b.length<40){st.textContent='Add the creator brief first.';return}
+  const btn=$('#sRewrite');btn.disabled=true;st.textContent='Rewriting… about 20–40 seconds.';
+  const facts={offer:$('#soffer').value,location:$('#slocation').value,deliverables:$('#sdeliv').value,postWithinDays:$('#sdays').value,maxPerWeek:$('#scap').value,creatorTypes:$('#sslots').value,facts:$('#sfacts').value};
+  const prompt='Rewrite the three message templates for this influencer campaign.\n'+KIT+'\nReturn only JSON: {"hook":"the hook used, or empty","tpl":{"invite":"","form":"","confirm":""}}\nCAMPAIGN SETUP (team-confirmed facts; in "facts", a "Label: value" line with a value is known, without one it is missing):\n'+JSON.stringify(facts)+'\nBRIEF (between the markers):\n<<<\n'+b.slice(0,40000)+'\n>>>';
+  try{const r=await sample.json(prompt,{modelTier:'default'});
+    const t=r.tpl||{};if(t.invite)$('#stinv').value=t.invite;if(t.form)$('#stform').value=t.form;if(t.confirm)$('#stconf').value=t.confirm;
+    st.textContent='New drafts are in the template boxes below. Check them, then Save setup.'+(r.hook?'':' '+NOHOOK);$('#stinv').scrollIntoView({behavior:'smooth',block:'center'})}
+  catch(e){st.textContent=e?.code==='not_granted'?'Claude is not available here.':'Could not rewrite. Try again.'}finally{btn.disabled=false}}
+
+$('#iFields').addEventListener('input',()=>{clearTimeout(saveDraft.t);saveDraft.t=setTimeout(saveDraft,400)});
+$('#iClient').addEventListener('change',e=>{if(e.target.value)useClient(e.target.value);else $('#iClientNote').textContent="Pick a client we've worked with before and their usual details fill in. Change anything that's different this time."});
+$('#iClear').addEventListener('click',()=>{try{localStorage.removeItem('hubIntake')}catch{}$('#iFields').innerHTML=intakeHTML({});$('#iStatus').textContent='Form cleared.'});
+$('#iForm').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();const o=readIntake();saveDraft();
+  const miss=[!o.brand&&'brand',!o.how&&'how creators take part',!(o.offer||o.tiers)&&'what creators get',!(o.deliv||o.tiers)&&'what creators must post',!o.deadline&&'posting deadline'].filter(Boolean);
+  if(miss.length){$('#iStatus').textContent='Still needed: '+miss.join(', ')+'.';return}
+  if(!sample){$('#iStatus').textContent='Claude is not available here, so the brief can\'t be written automatically.';return}
+  const btn=$('#iBuild');btn.disabled=true;$('#iStatus').textContent='Writing the brief… about 30–60 seconds.';
+  try{const r=await sample.json(BUILD+intakeText(o)+'\n"""',{modelTier:'default'});
+    $('#nBrief').value=String(r.brief||'');const d=setupFrom(r.setup);if(!d.client)d.client=o.brand;if(!d.name)d.name=o.cname||'';
+    $('#nFields').innerHTML=fieldsHTML(d,'n');setMode('form');
+    const g=[].concat(r.gaps||[]);if(!d.hook)g.push(NOHOOK);S.review=[].concat(r.review||[]).filter(x=>x&&x.item);showReview();
+    const mc=S.review.filter(x=>x.level==='must').length;$('#iStatus').textContent=mc?`Done, but ${mc} must-fix item${mc>1?'s':''} above. Fix them in the form (or write TBC) and write again.`:'Done. Check the brief and setup below.';$('#nStatus').textContent=g.length?'Gaps: '+g.join(' · '):'';$('#briefBox').scrollIntoView({behavior:'smooth'})}
+  catch(err){$('#iStatus').textContent=err?.code==='not_granted'?'Claude is not available here.':'Could not write the brief. Try again.'}
+  finally{btn.disabled=false}});
+
+/* ---------- connect ---------- */
+layoutSteps();newForm();render();
+const setLive=(on,t)=>{$('#liveDot').classList.toggle('on',on);$('#liveTxt').textContent=t};
+async function ping(el,text,cid){let r='none';
+  if(cm){try{const a=await cm.anchorFor(el);const can=await cm.canSendToClaude().catch(()=>'off');
+    if(can==='available'){await cm.sendToClaude({anchor:a,text});r='sent to Claude'}else{await cm.create({anchor:a,text});r='comment posted ('+can+')'}}catch(e){r='failed: '+(e&&e.code||'error')}}
+  try{await db.collection(`campaigns/${cid}/log`).add({h:'',text:'instant alert: '+r,by:S.me||'',at:Date.now()})}catch{}return r}
+function canSee(id,k){if(S.owner)return true;const a=(S.acc.people||{})[S.me]||{};if(a.all)return true;
+  if([k.by,k.runBy,k.lead,k.manager].includes(S.me)&&S.me)return true;return (a.clients||[]).includes(k.client)||(a.camps||[]).includes(id)}
+function applyAccess(){const v={};for(const[id,k]of Object.entries(S.all))if(canSee(id,k))v[id]=k;S.camps=v;
+  for(const id of Object.keys(v))if(!subs[id]&&Object.keys(subs).length<40)subs[id]=db.collection(`campaigns/${id}/creators`).onSnapshot(x=>{S.cr[id]=x.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{})}
+function renderTeam(){const el=$('#teamList');if(!S.owner){el.innerHTML='<p class="empty">Only Tina can change access.</p>';return}
+  const ppl=Object.entries(S.people).filter(([id])=>id!==S.me).sort((a,b)=>(b[1].seen||0)-(a[1].seen||0));
+  const clients=[...new Set(Object.values(S.all).map(k=>k.client).filter(Boolean))].sort();
+  if(!ppl.length){el.innerHTML='<p class="empty">No one else has opened the hub yet. Share it with them, ask them to open it once, then come back here.</p>';return}
+  el.innerHTML=ppl.map(([id,p])=>{const a=(S.acc.people||{})[id]||{},nm=S.names[id]||p.name||'Team member';
+   const own=Object.entries(S.all).filter(([cid,k])=>[k.by,k.runBy,k.lead,k.manager].includes(id)).map(([cid,k])=>k.client+' · '+k.name);
+   return `<div class="row" style="display:block"><div class="m"><b>${esc(nm)}</b> <button type="button" data-act="viewas" data-id="${esc(id)}">See what they see</button><div>Last opened ${esc(ago(p.seen))}${own.length?' · runs '+esc(own.join(', ')):''}</div></div>
+   <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" style="width:auto" data-acc="all" data-uid="${esc(id)}" ${a.all?'checked':''}> Sees every campaign</label>
+   ${a.all?'':`<p class="lab" style="margin:6px 0 2px">Clients (all their campaigns, including new ones)</p><div class="acts">${clients.map(c=>`<label style="display:flex;gap:6px;align-items:center;margin:0 10px 6px 0"><input type="checkbox" style="width:auto" data-acc="client" data-uid="${esc(id)}" data-v="${esc(c)}" ${(a.clients||[]).includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}</div>
+   <p class="lab" style="margin:6px 0 2px">Or single campaigns</p><div class="acts">${Object.entries(S.all).filter(([cid,k])=>!(a.clients||[]).includes(k.client)).map(([cid,k])=>`<label style="display:flex;gap:6px;align-items:center;margin:0 10px 6px 0"><input type="checkbox" style="width:auto" data-acc="camp" data-uid="${esc(id)}" data-v="${esc(cid)}" ${(a.camps||[]).includes(cid)?'checked':''}> ${esc(k.client+' · '+k.name)}</label>`).join('')}</div>`}</div>`}).join('')}
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.acc||!S.owner||!db)return;const uid=t.dataset.uid,P={...(S.acc.people||{})},a={all:false,clients:[],camps:[],...(P[uid]||{})};
+  if(t.dataset.acc==='all')a.all=t.checked;else{const key=t.dataset.acc==='client'?'clients':'camps',v=t.dataset.v;a[key]=t.checked?[...new Set([...(a[key]||[]),v])]:(a[key]||[]).filter(x=>x!==v)}
+  P[uid]=a;try{await db.doc('settings/access').set({people:P,at:Date.now()});toast('Access saved.')}catch{toast('Could not save access.')}});
+async function names(){if(!user?.profiles)return;const ids=[...new Set([...S.log.map(l=>l.by),...Object.values(S.all).map(k=>k.runBy),...Object.keys(S.people)].filter(Boolean))].filter(i=>!(i in S.names));if(!ids.length)return;
+  for(const i of ids)S.names[i]='';try{const ps=await user.profiles(ids);for(const i of ids)S.names[i]=ps?.[i]?.name||''}catch{}render()}
+(async()=>{
+  let hub=null;
+  try{hub=await Hub.ready()}catch(e){setMode(MODE);setLive(false,(e&&e.message)||'Not connected');return}
+  db=hub.db;user=hub.user;sample=hub.sample;cm=hub.cm;
+  setMode(MODE);
+  try{S.owner=!!(await user.isOwner());S.me=user.id();S.write=(await user.can('data.write'))!==false}catch{}
+  $('#whoTxt').textContent=S.owner?'Viewing as Tina (approver)':S.write?'Viewing as team':'View only';
+  const timer=setTimeout(()=>setLive(false,"Can't reach the live data yet"),10000);
+  db.collection('clients').onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());S.clients=c;clientOpts()},()=>{});
+  db.doc('settings/access').onSnapshot(d=>{S.acc=(d&&d.exists!==false&&d.data&&d.data())||{};applyAccess();render()},()=>{});
+  if(S.me)db.doc('people/'+S.me).set({seen:Date.now()}).catch(()=>{});
+  if(S.owner)db.collection('people').onSnapshot(x=>{const p={};x.docs.forEach(d=>p[d.id]=d.data());S.people=p;names();render()},()=>{});
+  db.collection('campaigns').onSnapshot(s=>{const camps={};s.docs.forEach(d=>camps[d.id]=d.data());S.all=camps;applyAccess();
+    if(!s.metadata.fromCache){clearTimeout(timer);setLive(true,'Live · updates for everyone')}render();names()},()=>{clearTimeout(timer);setLive(false,'Live data unavailable')});
+})();
+}
+</script>
+</body>
+</html>
