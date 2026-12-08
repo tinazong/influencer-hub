@@ -152,7 +152,7 @@ a{color:var(--flame)}
   <section class="view" id="v-today">
     <div class="box" id="soBox" hidden style="border-color:var(--flame)"><h3>Sign-off</h3><p class="hint">Both are needed before any message is used, and again after a change. The messages below stay greyed out until then. Nothing is sent from here.</p><div id="soCards"></div></div>
     <div class="box" id="flagBox" hidden style="border-color:var(--flame)"><h3>Red flags</h3><p class="hint">Raised before the migration. These do not recompute yet, so treat them as a snapshot as of 8 December and ask Tina to clear them by hand.</p><div id="tFlags"></div></div>
-    <details class="box"><summary><b>What counts as a red flag</b></summary><ul class="rules" style="margin-top:10px">
+    <details class="box" hidden><summary><b>What counts as a red flag</b></summary><ul class="rules" style="margin-top:10px">
       <li>A booking confirmed without Tina's recorded approval.</li><li>More approved bookings in a week than the cap, or more of a creator type than the brief asks for.</li>
       <li>A do-not-book creator moved past "Said yes".</li><li>A confirmation sent while the messages weren't approved.</li>
       <li>An approved booking within 3 days still missing a fact (address, code…).</li><li>Visit date passed 2+ days and still "Confirmed".</li>
