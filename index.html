@@ -142,7 +142,7 @@ a{color:var(--flame)}
       <div id="iFields"></div><datalist id="redeemOpts"><option value="Just come in: the credit is applied at the venue"></option><option value="Discount code (we send it with the confirmation)"></option></datalist><div id="iReview"></div>
       <div class="acts"><button class="pri" id="iBuild">Write the brief and setup</button><button type="button" id="iClear">Clear form</button><span class="hint" id="iStatus" style="margin:0"></span></div>
     </form>
-    <div class="box" id="briefBox"><h3 id="briefH">1. Paste the brief</h3><p class="hint" id="briefHint">Paste the whole approved brief. Claude fills in the setup below from it; you check and fix it before creating the campaign. Nothing is sent to anyone.</p>
+    <div class="box" id="briefBox"><h3 id="briefH">1. Paste the brief</h3><p class="hint" id="briefHint">Paste the whole approved brief. The AI fills in the setup below from it; you check and fix it before creating the campaign. Nothing is sent to anyone.</p>
       <textarea id="nBrief" class="tall" placeholder="The creator brief goes here…" aria-label="Brief text"></textarea>
       <div class="acts"><button class="pri" id="nFill" hidden>Fill in setup from brief</button><button type="button" data-copy="nBrief">Copy brief</button><span class="hint" id="nStatus" style="margin:0"></span></div>
     </div>
@@ -161,7 +161,7 @@ a{color:var(--flame)}
       <li>A brief change request open over 24 hours.</li><li>A booked time that isn't one of the creator's form choices.</li></ul></details>
     <div class="cols">
       <div>
-        <div class="box"><h3>Shortlisted</h3><p class="hint">Creators Claude found or staff added. Only Tina can approve; approved creators move to "Invites to send".</p><div id="tShortAll"></div><div id="tShort"></div></div>
+        <div class="box"><h3>Shortlisted</h3><p class="hint">Creators the AI found or staff added. Only Tina can approve; approved creators move to "Invites to send".</p><div id="tShortAll"></div><div id="tShort"></div></div>
          <div class="box"><h3>Invites to send</h3><p class="hint">Approved by Tina. Copy the invite, send it from the agency account, then mark it sent.</p><div id="tToInv"></div></div>
         <div class="box"><h3>Waiting for Tina's OK</h3><p class="hint">Proposed bookings. Nothing gets confirmed until Tina approves.</p><div id="tTina"></div></div>
         <div class="box"><h3>Approved: send the confirmation</h3><p class="hint">Copy the filled-in confirmation, send it, then mark it sent.</p><div id="tConf"></div></div>
@@ -185,7 +185,7 @@ a{color:var(--flame)}
     <div class="box"><h3>2. Form-link reply</h3><p class="hint">For anyone who says yes.</p><div class="tpl" id="mForm"></div><div class="acts"><button class="pri" data-copy="mForm">Copy</button></div></div>
     <div class="box"><h3>3. Booking confirmation</h3><p class="hint">Only after the booking is approved. Copy it and fill in the blanks.</p><select id="mPick" aria-label="Creator for confirmation"></select><div class="tpl" id="mConf" style="margin-top:10px"></div><div class="acts"><button class="pri" data-copy="mConf">Copy</button></div></div>
     <div class="box"><h3>4. Not this time (polite no)</h3><p class="hint">For creators we can't book.</p><div class="tpl" id="mReject"></div><div class="acts"><button class="pri" data-copy="mReject">Copy</button></div></div>
-    <div class="box" id="kpBox"><h3>Report a problem with the sign-up form or influencer sheet</h3><p class="hint">The brief and messages are right but something in the sign-up form or influencer sheet needs changing? Describe it here. Claude fixes it within about 30 minutes.</p><textarea id="kpT" placeholder="e.g. the form doesn't ask for guests; the sheet is missing a Status column"></textarea><div class="acts"><button type="button" class="pri" data-act="kitprob">Report it</button></div><div id="kpList"></div></div>
+    <div class="box" id="kpBox"><h3>Report a problem with the sign-up form or influencer sheet</h3><p class="hint">The brief and messages are right but something in the sign-up form or influencer sheet needs changing? Describe it here. It goes to Tina and is fixed by hand, not automatically.</p><textarea id="kpT" placeholder="e.g. the form doesn't ask for guests; the sheet is missing a Status column"></textarea><div class="acts"><button type="button" class="pri" data-act="kitprob">Report it</button></div><div id="kpList"></div></div>
     <div id="mStateH" hidden></div><div id="mState" hidden></div><button id="mApprove" hidden></button>
   </section>
   <section class="view" id="v-setup">
@@ -195,7 +195,7 @@ a{color:var(--flame)}
       <div id="sFields"></div>
       <div class="acts"><button class="pri">Save setup</button><button type="button" data-act="takeover">I'm running this campaign</button><button type="button" data-act="status" id="sStatus">Mark campaign finished</button></div></form>
     <div class="box" id="rvBox" hidden style="border-color:var(--wa)"><h3>Things to fix in the brief</h3><p class="hint"><b>Must fix</b> = creators would get wrong or missing information, or we'd say something we can't back up. <b>Nice to have</b> = would make the campaign better. These are suggestions only: nothing changes by itself. If you agree, update it yourself (brief, form or messages) and press <b>Updated</b>; otherwise press <b>Dismiss</b>. Items marked "Tina decided" are already settled.</p><div id="rvList"></div></div>
-    <form class="box" id="chF"><h3>Request a change to the brief</h3><p class="hint">Every brief change goes through here, not by chat, so the sign-up form, influencer sheet and messages are updated together and there's a record. Claude updates the kit within about 30 minutes. Then the client lead signs off the information again, and Tina signs off the messaging again if it changed.</p><textarea id="chT" placeholder="What changed, who asked for it, and from when it applies"></textarea><div class="acts"><button class="pri">Submit change</button></div><div id="chList" style="margin-top:10px"></div></form>
+    <form class="box" id="chF"><h3>Request a change to the brief</h3><p class="hint">Every brief change goes through here, not by chat, so the sign-up form, influencer sheet and messages are updated together and there's a record. Someone updates the kit by hand, not automatically. Then the client lead signs off the information again, and Tina signs off the messaging again if it changed.</p><textarea id="chT" placeholder="What changed, who asked for it, and from when it applies"></textarea><div class="acts"><button class="pri">Submit change</button></div><div id="chList" style="margin-top:10px"></div></form>
     <details class="box"><summary><b>Brief form answers</b></summary><div class="tpl" id="sIntake" style="margin-top:10px"></div></details>
   </section>
 </main>
@@ -210,8 +210,8 @@ const KITS={requested:'requested, waiting for someone to build it',building:'bei
 const SL=Object.fromEntries(STAGES),ORDER=STAGES.map(s=>s[0]);
 const STEPS=[['Brief','Client lead','Fill in and submit the brief, including every fact the messages need.'],
  ['Kit & sign-off','Client lead, then Tina','The sign-up form, influencer sheet and messages have to exist before this step. Then two sign-offs at the top of this page: the client lead (information and messaging are correct), then Tina (messages are OK to send). Messages stay greyed out until both are done.'],
- ['Invites','Influencer manager','Starts by itself after sign-off: Claude builds the shortlist, Tina approves, the influencer manager sends the invites and marks them sent.'],['Bookings','Influencer manager','Replies, form links, proposes bookings. Tina approves each booking.'],
- ['Visits & posts','Influencer manager','Confirms, checks visits, drafts and posts.'],['Wrap-up','Influencer manager','Marks the campaign finished; Claude writes the summary.']];
+ ['Invites','Influencer manager','After sign-off: someone builds the shortlist, Tina approves, the influencer manager sends the invites and marks them sent.'],['Bookings','Influencer manager','Replies, form links, proposes bookings. Tina approves each booking.'],
+ ['Visits & posts','Influencer manager','Confirms, checks visits, drafts and posts.'],['Wrap-up','Influencer manager','Marks the campaign finished; Someone writes the summary.']];
 const BOOKED=['approved','confirmed','picked','draft','posted'];
 const leadOf=k=>k.lead||k.by||'';
 const amLead=k=>!!S.me&&leadOf(k)===S.me;
@@ -233,8 +233,8 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
   const ks=k.kit||{},L=k.links||{},openMust=(k.review||[]).filter(function(x){return x&&x.level==='must'&&x.status!=='done'&&x.status!=='skipped'}).length,lk=(u,t)=>/^https:\/\//.test(u||'')?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
   $('#s2Kit').innerHTML=`<p><span class="stg">${esc(KITS[ks.status]||'Not requested')}</span></p><div class="acts">${[lk(L.form,'Open sign-up form'),lk(L.tracker,'Open influencer sheet'),lk(L.brief,'Open brief doc'),lk(L.drafts,'Open drafts folder')].filter(Boolean).join('')||'<span class="hint">No links yet.</span>'}</div><p class="hint">Something wrong in the brief or messages? Use <a data-step="1" style="cursor:pointer;text-decoration:underline">Request a change</a> on the Brief page.</p>`;
   const q=k.inviteReq||{},o=openSlots(k,cr),reqOpen=q.status==='open'||q.status==='working'||q.status==='with_codex';
-  $('#s4MoreIn').innerHTML=!o?'<p class="hint">Every slot is filled.</p>':reqOpen?`<p>More invites requested ${esc(ago(q.at))}: Claude is finding ${+q.n||''} creators. They'll appear above as "Shortlisted: Tina to check".</p>`:
-    `<p class="hint">${o} slot${o>1?'s':''} still open. If replies are slow, ask Claude for more creators. Rule: 10 per open slot (min 10, max 50). Tina checks the list before any invites go out.</p>${q.status==='shortlisted'?`<p>Last request: ${+q.found||+q.n||''} shortlisted ${esc(ago(q.at))}.</p>`:''}`+
+  $('#s4MoreIn').innerHTML=!o?'<p class="hint">Every slot is filled.</p>':reqOpen?`<p>More invites requested ${esc(ago(q.at))}: The AI is finding ${+q.n||''} creators. They'll appear above as "Shortlisted: Tina to check".</p>`:
+    `<p class="hint">${o} slot${o>1?'s':''} still open. If replies are slow, ask for more creators. Rule: 10 per open slot (min 10, max 50). Tina checks the list before any invites go out.</p>${q.status==='shortlisted'?`<p>Last request: ${+q.found||+q.n||''} shortlisted ${esc(ago(q.at))}.</p>`:''}`+
     (S.miOpen?`<div class="acts"><input id="miWhy" placeholder="Why? e.g. low replies, need more office parties" style="max-width:340px"><button type="button" class="pri" data-act="moreinv">Ask for ${moreN(k,cr)} more creators</button></div>`:`<div class="acts"><button type="button" data-act="moreinv">Not enough interest: ask for more invites</button></div>`);
   const posted=cr.filter(c=>c.stage==='posted').length,bk=cr.filter(c=>BOOKED.includes(c.stage)).length;
   $('#s7In').innerHTML=`<p>${bk} of ${slotTotal(k)} booked · ${posted} posted · ${cr.filter(c=>c.stage==='out').length} not going ahead.</p><div class="acts"><button type="button" data-act="status">${k.status==='done'?'Reopen campaign':'Mark campaign finished'}</button></div>`}
@@ -273,7 +273,7 @@ const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${St
 const kf=n=>{n=+n;return !n?'':n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':String(n)};
 const ago=t=>{const s=(Date.now()-t)/1000;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago'};
 const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
-const who=id=>!id?'Claude (setup)':id===S.me?'You':(S.names[id]||'Team member');
+const who=id=>!id?'Setup':id===S.me?'You':(S.names[id]||'Team member');
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
 const C=(cid=S.cur)=>S.camps[cid];
 const CR=(cid=S.cur)=>S.cr[cid]||[];
@@ -379,7 +379,7 @@ function renderMsgs(){const k=C();if(!k)return;const T=k.tpl||{},ok=k.tplOK&&k.t
   $('#mState').textContent=ok?`Approved ${ago(k.tplOK.at)}. Changing the templates under Brief and setup sends them back for approval.`:'Drafts only. Tina approves the invite and messages before any outreach. Nothing here sends anything.';
   $('#mApprove').hidden=true;
   $('#mForm').textContent=fill(T.form,k,null)||'Not written yet.';$('#mReject').textContent=fill(T.reject||REJECT,k,null);
-  const kp=(S.ch||[]).filter(x=>x.source==='kit'&&x.status!=='done');$('#kpList').innerHTML=kp.map(x=>`<div class="row"><div class="m"><b style="white-space:pre-line">${esc(x.text.replace(/^(Booking|Sign-up) form \/ sheet: /,''))}</b><div>${esc(who(x.by))} · ${esc(ago(x.at))}</div></div><span class="stg">Claude is fixing it</span></div>`).join('');$('#mInvite').textContent=fill(T.invite,k,null)||'No template yet.';
+  const kp=(S.ch||[]).filter(x=>x.source==='kit'&&x.status!=='done');$('#kpList').innerHTML=kp.map(x=>`<div class="row"><div class="m"><b style="white-space:pre-line">${esc(x.text.replace(/^(Booking|Sign-up) form \/ sheet: /,''))}</b><div>${esc(who(x.by))} · ${esc(ago(x.at))}</div></div><span class="stg">Being fixed</span></div>`).join('');$('#mInvite').textContent=fill(T.invite,k,null)||'No template yet.';
   const sel=$('#mPick'),cur=sel.value,l=CR().filter(c=>LOCK.includes(c.stage)||c.stage==='proposed');
   sel.innerHTML='<option value="">Choose a creator…</option>'+l.map(c=>`<option value="${esc(c.id)}">${esc(c.h)} · ${esc(SL[c.stage])}</option>`).join('');
   sel.value=l.some(c=>c.id===cur)?cur:'';$('#mConf').textContent=fill(T.confirm,k,byId(S.cur,sel.value))||'No template yet.';
@@ -391,7 +391,7 @@ function renderMsgs(){const k=C();if(!k)return;const T=k.tpl||{},ok=k.tplOK&&k.t
     else ed.innerHTML=`<div class="acts"><button data-act="edopen" data-to="${key}">Edit</button></div>`}}
 const rvStep=x=>{if(+x.step>=1&&+x.step<=6)return +x.step;const t=String(x.text||x.item||'');if(/chase|repl(y|ies)|follow[- ]?up|shortlist/i.test(t))return 4;if(/message|invite|confirmation|\bDM\b|poster|wording|caption/i.test(t))return 2;return 1};
 function renderSetup(){const k=C();if(!k)return;
-  const rv=[].concat(k.review||[]).map((x,i)=>({...x,i})).filter(x=>x&&(x.text||x.item)&&x.status!=='done'&&x.status!=='skipped');const RS={fixing:['Claude is fixing it',''],done:['Updated','g'],skipped:['Dismiss','g']};
+  const rv=[].concat(k.review||[]).map((x,i)=>({...x,i})).filter(x=>x&&(x.text||x.item)&&x.status!=='done'&&x.status!=='skipped');const RS={fixing:['Being fixed',''],done:['Updated','g'],skipped:['Dismiss','g']};
   const openN=rv.filter(x=>!x.status).length;
   const rvRow=x=>`<div class="row"><div class="m"><b>${esc(x.text||x.item)}</b>${x.why?`<div>${esc(x.why)}</div>`:''}${x.status?`<div>${esc(RS[x.status]?.[0]||x.status)}${x.sBy?' · '+esc(who(x.sBy)):''}</div>`:''}</div>`+
     (x.status?`<span class="stg ${RS[x.status]?.[1]||''}">${esc(RS[x.status]?.[0]||x.status)}</span>`:`<span class="stg ${x.level==='must'?'':'g'}">${x.level==='must'?'Must fix':'Nice to have'}</span><button type="button" class="okb" data-act="rvdone" data-id="${x.i}">Updated</button><button type="button" data-act="rvskip" data-id="${x.i}">Dismiss</button>`)+`</div>`;
@@ -492,12 +492,12 @@ async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='n
   if(a==='rvfix'||a==='rvfixall'||a==='rvskip'){if(!db||!k)return;const rv=[].concat(k.review||[]);const idx=a==='rvfixall'?rv.map((x,i)=>!x.status?i:-1).filter(i=>i>=0):[+id];if(!idx.length)return;
     const st=a==='rvskip'?'skipped':'fixing';for(const i of idx)if(rv[i])rv[i]={...rv[i],status:st,sBy:S.me||'',sAt:Date.now()};
     try{await db.doc('campaigns/'+cid).update({review:rv,...(st==='fixing'?{kit:{...(k.kit||{}),status:'update_requested',at:Date.now(),by:S.me||''}}:{})});
-      if(st==='fixing'){const txt='Fix from Claude\'s brief check:\n'+idx.map(i=>'- '+(rv[i].text||rv[i].item)).join('\n');const cr2=await db.collection(`campaigns/${cid}/changes`).add({text:txt.slice(0,4000),status:'open',source:'review',items:idx,by:S.me||'',at:Date.now()});
-        await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked Claude to fix ${idx.length} brief-check item${idx.length>1?'s':''}`,by:S.me||'',at:Date.now()});ping($('#rvBox'),`[Influencer Hub] New brief change request: campaigns/${cid}/changes/${cr2&&cr2.id||''}. Review it as the hub's cloud reviewer.`,cid);toast('Sent to Claude. It updates the brief, form and messages within about 30 minutes.')}
+      if(st==='fixing'){const txt='Fix requested from the brief check:\n'+idx.map(i=>'- '+(rv[i].text||rv[i].item)).join('\n');const cr2=await db.collection(`campaigns/${cid}/changes`).add({text:txt.slice(0,4000),status:'open',source:'review',items:idx,by:S.me||'',at:Date.now()});
+        await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked for a fix of ${idx.length} brief-check item${idx.length>1?'s':''}`,by:S.me||'',at:Date.now()});ping($('#rvBox'),`[Influencer Hub] New brief change request: campaigns/${cid}/changes/${cr2&&cr2.id||''}. Review it in the hub.`,cid);toast('Sent. Someone updates the brief, form and messages by hand.')}
       else toast('Marked not needed.')}catch{toast('Could not save.')}return}
   if(a==='kitprob'){if(!db||!k)return;const t=$('#kpT').value.trim();if(t.length<5){toast('Describe the problem first.');return}
     try{const r=await db.collection(`campaigns/${cid}/changes`).add({text:'Sign-up form / sheet: '+t.slice(0,3900),status:'open',source:'kit',by:S.me||'',at:Date.now()});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'reported a sign-up form / influencer sheet problem: '+t.slice(0,80),by:S.me||'',at:Date.now()});
-      $('#kpT').value='';ping($('#kpBox'),`[Influencer Hub] Sign-up form / influencer sheet problem: campaigns/${cid}/changes/${r&&r.id||''}. Review it as the hub's cloud reviewer.`,cid);toast('Reported. Claude fixes it within about 30 minutes.')}catch{toast('Could not save.')}return}
+      $('#kpT').value='';ping($('#kpBox'),`[Influencer Hub] Sign-up form / influencer sheet problem: campaigns/${cid}/changes/${r&&r.id||''}. Review it in the hub.`,cid);toast('Reported. It goes to Tina and is fixed by hand, not automatically.')}catch{toast('Could not save.')}return}
   if(a==='fillfact'){if(!db||!k)return;const i=+id,inp=$('#ff'+i),v=inp&&inp.value.trim();if(!v){toast('Type the missing detail first.');return}const f=[].concat(k.facts||[]);if(!f[i])return;f[i]={...f[i],v};
     try{await db.doc('campaigns/'+cid).update({facts:f,factsOK:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`filled in ${f[i].label}: ${v.slice(0,60)}`,by:S.me||'',at:Date.now()});toast('Saved. The client lead signs off again.')}catch{toast('Could not save.')}return}
   if(a==='kitok'){if(!db||!k||!amMgr(k))return;try{await db.doc('campaigns/'+cid).update({kitOK:{by:S.me||'',at:Date.now()}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'signed off: the sign-up form and influencer sheet are ready',by:S.me||'',at:Date.now()});toast('Signed off.')}catch{toast('Could not save.')}return}
@@ -507,7 +507,7 @@ async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='n
   if(a==='moreinv'){if(!db||!k)return;const cr=S.cr[cid]||[],o=openSlots(k,cr),n=moreN(k,cr);
     const rb=$('#miWhy');if(!rb||rb.hidden){S.miOpen=true;render();setTimeout(()=>$('#miWhy')?.focus(),50);return}const why=rb.value.trim()||'Not enough interest';S.miOpen=false;
     try{await db.doc('campaigns/'+cid).update({inviteReq:{n,open:o,reason:String(why).slice(0,300),status:'open',by:S.me||'',at:Date.now()}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked for ${n} more invites: ${String(why).slice(0,80)}`,by:S.me||'',at:Date.now()});
-      ping($('#stepBar'),`[Influencer Hub] More invites requested: campaigns/${cid} (${n} creators). Review it as the hub's cloud reviewer.`,cid);toast(`Requested ${n} more creators. Claude shortlists them; Tina checks before invites go out.`)}catch{toast('Could not save.')}return}
+      ping($('#stepBar'),`[Influencer Hub] More invites requested: campaigns/${cid} (${n} creators). Review it in the hub.`,cid);toast(`Requested ${n} more creators. They have to be found by hand; Tina checks before invites go out.`)}catch{toast('Could not save.')}return}
   if(a==='kitreq'){if(!db)return;try{await db.doc('campaigns/'+cid).update({kit:{status:'requested',by:S.me||'',at:Date.now()}});toast('Kit requested.')}catch{toast('Could not save.')}return}
   if(a==='tplok'){if(!S.owner||!db)return;try{const first=!CR().some(x=>x.stage!=='out')&&!(k.inviteReq&&['open','working','with_codex'].includes(k.inviteReq.status));await db.doc('campaigns/'+cid).update({tplOK:{by:S.me||'',at:Date.now()},...(first?{inviteReq:{n:Math.min(50,Math.max(10,slotTotal(k)*10)),open:slotTotal(k),reason:'First shortlist (starts automatically after sign-off)',status:'open',by:'auto',at:Date.now()}}:{})});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'approved the message templates',by:S.me||'',at:Date.now()});toast('Messages approved.')}catch{toast('Could not save.')}return}
   if(a==='okall'){if(!S.owner||!db)return;if(!S.okAll){S.okAll=true;render();setTimeout(()=>{S.okAll=false;render()},6000);return}S.okAll=false;const L=CR().filter(x=>x.stage==='shortlist');try{for(const x of L)await db.doc(`campaigns/${cid}/creators/${x.id}`).update({stage:'to_invite',at:Date.now(),by:S.me||''});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`approved ${L.length} shortlisted creators to invite`,by:S.me||'',at:Date.now()});toast(`${L.length} approved: they're in "Invites to send".`)}catch{toast('Could not save.')}return}
@@ -553,12 +553,12 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(S.viewAs){toa
     const handles=s=>lines(s).map(x=>(/@?([a-z0-9._]{1,30})/i.exec(x)||[])[1]).filter(Boolean).map(x=>x.toLowerCase());
     if(it&&it.avoid)d.block=[...new Set([...(d.block||[]),...handles(it.avoid)])];
     try{await db.doc('campaigns/'+id).set({...d,brief:$('#nBrief').value.slice(0,60000),...(it&&Object.keys(it).length?{intake:it}:{}),review:S.review||[],kit:{status:'requested',by:S.me||'',at:Date.now()},lead:S.me||'',factsOK:null,status:'active',runBy:S.me||'',by:S.me||'',at:Date.now()});
-      ping($('#nForm'),`[Influencer Hub] New brief submitted: campaigns/${id} (${d.client} · ${d.name}). Review it as the hub's cloud reviewer.`,id);
+      ping($('#nForm'),`[Influencer Hub] New brief submitted: campaigns/${id} (${d.client} · ${d.name}). Review it in the hub.`,id);
       for(const x of it?handles(it.reach):[])await db.doc(`campaigns/${id}/creators/${x}`).set({h:'@'+x,stage:'shortlist',notes:'Requested in the brief.',at:Date.now(),by:S.me||''});
-      if(it)await saveClient(it);await db.collection(`campaigns/${id}/log`).add({h:'',text:'submitted the brief and requested the campaign kit',by:S.me||'',at:Date.now()});S.review=[];S.subOK=false;$('#nBrief').value='';$('#iReview').innerHTML='';if(it){try{localStorage.removeItem('hubIntake')}catch{}}S.tab='pipeline';location.hash='#c-'+id;toast('Brief submitted. Tina and Claude have been notified; the kit is on its way.')}catch{toast('Could not create the campaign.')}}
+      if(it)await saveClient(it);await db.collection(`campaigns/${id}/log`).add({h:'',text:'submitted the brief and requested the campaign kit',by:S.me||'',at:Date.now()});S.review=[];S.subOK=false;$('#nBrief').value='';$('#iReview').innerHTML='';if(it){try{localStorage.removeItem('hubIntake')}catch{}}S.tab='pipeline';location.hash='#c-'+id;toast('Brief submitted. Tina has been notified; the kit is requested.')}catch{toast('Could not create the campaign.')}}
   if(f==='chF'&&db&&S.cur){const t=$('#chT').value.trim();if(t.length<5){toast('Describe the change first.');return}
-    try{const cid=S.cur,cr=await db.collection(`campaigns/${cid}/changes`).add({text:t.slice(0,4000),status:'open',by:S.me||'',at:Date.now()});ping($('#chF'),`[Influencer Hub] New brief change request: campaigns/${cid}/changes/${cr&&cr.id||''}. Review it as the hub's cloud reviewer.`,cid);await db.doc('campaigns/'+S.cur).update({kit:{...(C().kit||{}),status:'update_requested',at:Date.now(),by:S.me||''}});
-      await db.collection(`campaigns/${S.cur}/log`).add({h:'',text:'requested a brief change: '+t.slice(0,80),by:S.me||'',at:Date.now()});$('#chT').value='';toast('Change submitted. Claude updates the kit at the next check.')}catch{toast('Could not submit.')}}
+    try{const cid=S.cur,cr=await db.collection(`campaigns/${cid}/changes`).add({text:t.slice(0,4000),status:'open',by:S.me||'',at:Date.now()});ping($('#chF'),`[Influencer Hub] New brief change request: campaigns/${cid}/changes/${cr&&cr.id||''}. Review it in the hub.`,cid);await db.doc('campaigns/'+S.cur).update({kit:{...(C().kit||{}),status:'update_requested',at:Date.now(),by:S.me||''}});
+      await db.collection(`campaigns/${S.cur}/log`).add({h:'',text:'requested a brief change: '+t.slice(0,80),by:S.me||'',at:Date.now()});$('#chT').value='';toast('Change submitted. Someone updates the kit by hand.')}catch{toast('Could not submit.')}}
   if(f==='addF'){if(!db||!S.cur)return;const rs=lines($('#addT').value).map(l=>{const m=/@?([a-z0-9._]{1,30})(?:[\s,;|]+([\d.,]+)\s*(k|m)?)?/i.exec(l);if(!m)return null;let n=parseFloat((m[2]||'').replace(/,/g,''))||0;if(m[3])n*=m[3].toLowerCase()==='k'?1e3:1e6;return{h:m[1].toLowerCase(),n:Math.round(n)}}).filter(Boolean);
     const fresh=rs.filter((r,i)=>!byId(S.cur,r.h)&&rs.findIndex(x=>x.h===r.h)===i);if(!fresh.length){toast(rs.length?'They are all on the list already.':'Enter at least one @handle.');return}
     try{for(const r of fresh)await db.doc(`campaigns/${S.cur}/creators/${r.h}`).set({h:'@'+r.h,followers:r.n,stage:'invited',at:Date.now(),by:S.me||''});
@@ -611,7 +611,7 @@ function setMode(m){MODE=m;$('#mdForm').classList.toggle('pri',m==='form');$('#m
   const built=!!$('#nBrief').value.trim();
   $('#iForm').hidden=m!=='form';$('#briefBox').hidden=m==='form'&&!built;$('#nForm').hidden=m==='form'&&!built;
   $('#briefH').textContent=m==='form'?'2. Check the creator brief':'1. Paste the brief';
-  $('#briefHint').textContent=m==='form'?'Written from your answers. Edit anything here; this is the brief creators will see. Copy it into the client\'s Google Doc when it\'s right.':'Paste the whole approved brief. Claude fills in the setup below from it; you check and fix it before creating the campaign. Nothing is sent to anyone.';
+  $('#briefHint').textContent=m==='form'?'Written from your answers. Edit anything here; this is the brief creators will see. Copy it into the client\'s Google Doc when it\'s right.':'Paste the whole approved brief. The AI fills in the setup below from it; you check and fix it before creating the campaign. Nothing is sent to anyone.';
   $('#nForm h3').textContent=m==='form'?'3. Check the setup':'2. Check the setup';$('#nFill').hidden=!sample||m==='form'}
 function newForm(){$('#nFields').innerHTML=fieldsHTML({cap:0,postDays:7},'n');$('#nStatus').textContent='';$('#iStatus').textContent='';$('#iFields').innerHTML=intakeHTML(loadDraft());setMode(MODE)}
 function setupFrom(r){r=r||{};return{client:r.client||'',name:r.name||'',offer:r.offer||'',location:r.location||'',deliverables:[].concat(r.deliverables||[]),postDays:r.postDays??7,cap:r.cap??0,
@@ -675,7 +675,7 @@ $('#nFill').addEventListener('click',async()=>{const b=$('#nBrief').value.trim()
   const btn=$('#nFill');btn.disabled=true;$('#nStatus').textContent='Reading the brief… about 20 seconds.';
   try{const r=await sample.json(PROMPT+b.slice(0,40000)+'\n"""',{modelTier:'default'});
     const d=setupFrom(r.setup||r);$('#nFields').innerHTML=fieldsHTML(d,'n');$('#nStatus').textContent='Filled in. Check every field against the brief before creating.'+(d.hook?'':' '+NOHOOK)}
-  catch(e){$('#nStatus').textContent=e?.code==='not_granted'?'Claude is not available here: fill in the fields by hand.':'Could not read the brief. Try again, or fill in by hand.';if(e?.code==='not_granted')btn.hidden=true}
+  catch(e){$('#nStatus').textContent=e?.code==='not_granted'?'The AI helper is not set up: fill in the fields by hand.':'Could not read the brief. Try again, or fill in by hand.';if(e?.code==='not_granted')btn.hidden=true}
   finally{btn.disabled=false}});
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m)setMode(m.dataset.mode);if(e.target.closest('#sRewrite'))rewrite()});
 async function rewrite(){const k=C(),st=$('#sRwStatus'),b=$('#sBriefT').value.trim();if(!k)return;
@@ -694,7 +694,7 @@ $('#iClear').addEventListener('click',()=>{try{localStorage.removeItem('hubIntak
 $('#iForm').addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();const o=readIntake();saveDraft();
   const miss=[!o.brand&&'brand',!o.how&&'how creators take part',!(o.offer||o.tiers)&&'what creators get',!(o.deliv||o.tiers)&&'what creators must post',!o.deadline&&'posting deadline'].filter(Boolean);
   if(miss.length){$('#iStatus').textContent='Still needed: '+miss.join(', ')+'.';return}
-  if(!sample){$('#iStatus').textContent='Claude is not available here, so the brief can\'t be written automatically.';return}
+  if(!sample){$('#iStatus').textContent='The AI helper is not set up, so the brief cannot be written automatically.';return}
   const btn=$('#iBuild');btn.disabled=true;$('#iStatus').textContent='Writing the brief… about 30–60 seconds.';
   try{const r=await sample.json(BUILD+intakeText(o)+'\n"""',{modelTier:'default'});
     $('#nBrief').value=String(r.brief||'');const d=setupFrom(r.setup);if(!d.client)d.client=o.brand;if(!d.name)d.name=o.cname||'';
