@@ -202,7 +202,7 @@ a{color:var(--flame)}
 <div class="shade" id="shade"></div>
 <aside id="dr" aria-label="Creator details"></aside>
 <div class="toast" id="toast" role="status"></div>
-<script src="adapter.js?v=d2c77b2106"></script>
+<script src="adapter.js?v=1c9bc9dbb4"></script>
 <script>
 {
 const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],['invited','Invited'],['replied','Said yes'],['form_sent','Form link sent'],['booked','Form in: check'],['proposed','With Tina'],['approved','Approved: confirm'],['confirmed','Confirmed'],['picked','Visited / picked up'],['draft','Draft in'],['posted','Posted'],['out','Not going ahead']];
@@ -679,14 +679,14 @@ $('#nFill').addEventListener('click',async()=>{const b=$('#nBrief').value.trim()
   finally{btn.disabled=false}});
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m)setMode(m.dataset.mode);if(e.target.closest('#sRewrite'))rewrite()});
 async function rewrite(){const k=C(),st=$('#sRwStatus'),b=$('#sBriefT').value.trim();if(!k)return;
-  if(!sample){st.textContent='Claude is not available here.';return}if(b.length<40){st.textContent='Add the creator brief first.';return}
+  if(!sample){st.textContent='The AI helper isn't set up.';return}if(b.length<40){st.textContent='Add the creator brief first.';return}
   const btn=$('#sRewrite');btn.disabled=true;st.textContent='Rewriting… about 20–40 seconds.';
   const facts={offer:$('#soffer').value,location:$('#slocation').value,deliverables:$('#sdeliv').value,postWithinDays:$('#sdays').value,maxPerWeek:$('#scap').value,creatorTypes:$('#sslots').value,facts:$('#sfacts').value};
   const prompt='Rewrite the three message templates for this influencer campaign.\n'+KIT+'\nReturn only JSON: {"hook":"the hook used, or empty","tpl":{"invite":"","form":"","confirm":""}}\nCAMPAIGN SETUP (team-confirmed facts; in "facts", a "Label: value" line with a value is known, without one it is missing):\n'+JSON.stringify(facts)+'\nBRIEF (between the markers):\n<<<\n'+b.slice(0,40000)+'\n>>>';
   try{const r=await sample.json(prompt,{modelTier:'default'});
     const t=r.tpl||{};if(t.invite)$('#stinv').value=t.invite;if(t.form)$('#stform').value=t.form;if(t.confirm)$('#stconf').value=t.confirm;
     st.textContent='New drafts are in the template boxes below. Check them, then Save setup.'+(r.hook?'':' '+NOHOOK);$('#stinv').scrollIntoView({behavior:'smooth',block:'center'})}
-  catch(e){st.textContent=e?.code==='not_granted'?'Claude is not available here.':'Could not rewrite. Try again.'}finally{btn.disabled=false}}
+  catch(e){st.textContent=e?.code==='not_granted'?'The AI helper isn't set up.':'Could not rewrite. Try again.'}finally{btn.disabled=false}}
 
 $('#iFields').addEventListener('input',()=>{clearTimeout(saveDraft.t);saveDraft.t=setTimeout(saveDraft,400)});
 $('#iClient').addEventListener('change',e=>{if(e.target.value)useClient(e.target.value);else $('#iClientNote').textContent="Pick a client we've worked with before and their usual details fill in. Change anything that's different this time."});
@@ -701,7 +701,7 @@ $('#iForm').addEventListener('submit',async e=>{e.preventDefault();e.stopPropaga
     $('#nFields').innerHTML=fieldsHTML(d,'n');setMode('form');
     const g=[].concat(r.gaps||[]);if(!d.hook)g.push(NOHOOK);S.review=[].concat(r.review||[]).filter(x=>x&&x.item);showReview();
     const mc=S.review.filter(x=>x.level==='must').length;$('#iStatus').textContent=mc?`Done, but ${mc} must-fix item${mc>1?'s':''} above. Fix them in the form (or write TBC) and write again.`:'Done. Check the brief and setup below.';$('#nStatus').textContent=g.length?'Gaps: '+g.join(' · '):'';$('#briefBox').scrollIntoView({behavior:'smooth'})}
-  catch(err){$('#iStatus').textContent=err?.code==='not_granted'?'Claude is not available here.':'Could not write the brief. Try again.'}
+  catch(err){$('#iStatus').textContent=err?.code==='not_granted'?'The AI helper isn't set up.':'Could not write the brief. Try again.'}
   finally{btn.disabled=false}});
 
 /* ---------- connect ---------- */

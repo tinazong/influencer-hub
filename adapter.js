@@ -444,6 +444,33 @@
 
 
 
+
+  // ---------- model ----------
+  // Sample from DeepSeek through the server function. The key stays server-side;
+  // the browser only ever sees the JSON answer.
+
+  async function sampleJson(prompt) {
+    var s = await ensureSession();
+    if (!s) throw new Error('not signed in');
+    var res = await fetch(CFG.url + '/functions/v1/ai', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: 'Bearer ' + s.access_token,
+        apikey: CFG.key,
+      },
+      body: JSON.stringify({ prompt: String(prompt || '') }),
+    });
+    var body = null;
+    try { body = await res.json(); } catch (e) {}
+    if (!res.ok || !body || !body.ok) {
+      throw new Error((body && body.error) || ('ai ' + res.status));
+    }
+    return body.json;
+  }
+
+  var sample = { json: sampleJson };
+
   // ---------- alerts ----------
   // The hub's existing "ping" call sites now reach a person instead of Claude.
 
@@ -545,7 +572,7 @@
           },
         },
         user: user,
-        sample: null, // wired to DeepSeek in the next step
+        sample: sample,
         cm: comments,
       };
     },
