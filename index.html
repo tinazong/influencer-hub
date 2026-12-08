@@ -168,7 +168,7 @@ a{color:var(--flame)}
         <div class="box"><h3>Sign-up form is in: check and propose</h3><p class="hint">Check the type, time and weekly cap, then send to Tina.</p><div id="tBooked"></div></div>
       </div>
       <div>
-        <div class="box"><h3>Said yes: send the form link</h3><div id="tReplied"></div></div>
+        <div class="box" style="display:none"><h3>Said yes: send the form link</h3><div id="tReplied"></div></div><div class="box"><h3>Invites sent</h3><p class="hint">Creators the invitations have gone to. Their replies are handled in Instagram.</p><div id="tInvited"></div></div>
         <div class="box"><h3>After the visit: drafts and posts</h3><p class="hint" id="postHint"></p><div id="tPost"></div></div>
         <div class="box"><h3>Facts still missing</h3><p class="hint">The campaign can't move on until these are filled in. They go into the messages creators get.</p><div id="tBlock"></div></div>
         <div class="box log"><h3>Recent activity</h3><div id="tLog"></div></div>
@@ -361,7 +361,7 @@ function renderToday(){const k=C();if(!k)return;
   $('#tTina').innerHTML=rows(st('proposed'),c=>S.owner?`<button class="okb" data-act="approve" ${I(c)}>Approve</button>${open(c)}`:`<span class="stg">Waiting</span>${open(c)}`,'Nothing waiting.');
   $('#tConf').innerHTML=rows(st('approved'),c=>`<button class="pri" data-act="copyconf" ${I(c)}>Copy message</button><button data-act="mv" data-to="confirmed" ${I(c)}>Mark sent</button>`,'Nothing to confirm.');
   $('#tBooked').innerHTML=rows(st('booked'),c=>`<button class="pri" data-open="${esc(c.id)}">Check</button><button type="button" data-act="copysheet" data-id="${esc(c.id)}">Copy for sheet</button>`,'No new forms.');
-  $('#tReplied').innerHTML=rows(st('replied'),c=>`<button class="pri" data-act="copyform" ${I(c)}>Copy form link</button><button data-act="mv" data-to="form_sent" ${I(c)}>Mark sent</button>`,'Move a creator to "Said yes" when they reply interested.');
+  $('#tReplied').innerHTML=rows(st('replied'),c=>`<button class="pri" data-act="copyform" ${I(c)}>Copy form link</button><button data-act="mv" data-to="form_sent" ${I(c)}>Mark sent</button>`,'Move a creator to "Said yes" when they reply interested.');$('#tInvited').innerHTML=rows(st('invited'),c=>`<div class="m"><b>@${esc(c.id)}</b><div>${esc(c.followers?c.followers+' followers':'')}</div></div>`,'No invitations sent yet.');
   $('#postHint').textContent=`Post due within ${k.postDays||7} days of the visit.`;
   $('#tPost').innerHTML=rows([...st('confirmed'),...st('picked'),...st('draft')],open,'No visits yet.');
   const f=k.facts||[],miss=f.map((x,i)=>({...x,i})).filter(x=>!x.v);const tb=$('#tBlock').closest('.box');tb.hidden=!miss.length;tb.style.borderColor=miss.length?'var(--flame)':'';
