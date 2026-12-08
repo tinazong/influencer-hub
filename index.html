@@ -210,7 +210,7 @@ const KITS={requested:'requested, waiting for someone to build it',building:'bei
 const SL=Object.fromEntries(STAGES),ORDER=STAGES.map(s=>s[0]);
 const STEPS=[['Brief','Client lead','Fill in and submit the brief, including every fact the messages need.'],
  ['Kit & sign-off','Client lead, then Tina','The sign-up form, influencer sheet and messages have to exist before this step. Then two sign-offs at the top of this page: the client lead (information and messaging are correct), then Tina (messages are OK to send). Messages stay greyed out until both are done.'],
- ['Invites','Influencer manager','After sign-off: someone builds the shortlist, Tina approves, the influencer manager sends the invites and marks them sent.'],['Bookings','Influencer manager','Replies, form links, proposes bookings. Tina approves each booking.'],
+ ['Invites','Influencer manager','After sign-off: someone builds the shortlist, Tina approves, the influencer manager sends the invites and marks them sent.'],['Bookings','Influencer manager','Form answers in, added to the client sheet, then confirmed by the client.'],
  ['Visits & posts','Influencer manager','Confirms, checks visits, drafts and posts.'],['Wrap-up','Influencer manager','Marks the campaign finished; Someone writes the summary.']];
 const BOOKED=['approved','confirmed','picked','draft','posted'];
 const leadOf=k=>k.lead||k.by||'';
