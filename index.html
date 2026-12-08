@@ -99,7 +99,7 @@ a{color:var(--flame)}
 @media(prefers-reduced-motion:reduce){aside,.toast{transition:none}}
 @media(max-width:860px){.grid2,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.wk{grid-template-columns:6em minmax(0,1fr) 4em}.f2{grid-template-columns:minmax(0,1fr)}}
-#mPick{display:none}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}</style>
+#mPick{display:none}.ownerOnly{display:none}body.is-owner .ownerOnly{display:block}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}</style>
 </head>
 <body>
 <header class="band top">
@@ -124,7 +124,7 @@ a{color:var(--flame)}
   <section id="flagWrap" hidden></section>
   <section class="view" id="v-s1"><div class="pagehead" id="ph1"></div><div class="box" id="s1Box"><h3>The brief</h3><p class="hint" id="s1Meta"></p><div class="tpl" id="s1Brief"></div></div></section>
   <section class="view" id="v-s2"><div class="pagehead" id="ph2"></div><div class="box" id="s2Box"><h3>Campaign kit</h3><div id="s2Kit"></div></div></section>
-  <section class="view" id="v-s3"><div class="pagehead" id="ph3"></div><div class="box" id="s4More"><h3>Need more creators?</h3><div id="s4MoreIn"></div></div></section>
+  <section class="view" id="v-s3"><div class="pagehead" id="ph3"></div><div class="box" id="s4More"><h3>Request more creators</h3><div id="s4MoreIn"></div></div></section>
   <section class="view" id="v-s4"><div class="pagehead" id="ph4"></div></section>
   <section class="view" id="v-s5"><div class="pagehead" id="ph5"></div></section>
   <section class="view" id="v-s6"><div class="pagehead" id="ph6"></div><div class="box" id="s7Box"><h3>Wrap-up</h3><div id="s7In"></div></div></section>
@@ -161,7 +161,7 @@ a{color:var(--flame)}
       <li>A brief change request open over 24 hours.</li><li>A booked time that isn't one of the creator's form choices.</li></ul></details>
     <div class="cols">
       <div>
-        <div class="box"><h3>Shortlisted</h3><p class="hint">Creators the AI found or staff added. Only Tina can approve; approved creators move to "Invites to send".</p><div id="tShortAll"></div><div id="tShort"></div></div>
+        <div class="box ownerOnly"><h3>Shortlisted</h3><p class="hint">Creators the AI found or staff added. Only Tina can approve; approved creators move to "Invites to send".</p><div id="tShortAll"></div><div id="tShort"></div></div>
          <div class="box"><h3>Invites to send</h3><p class="hint">Approved by Tina. Copy the invite, send it from the agency account, then mark it sent.</p><div id="tToInv"></div></div>
         <div class="box"><h3>Waiting for Tina's OK</h3><p class="hint">Proposed bookings. Nothing gets confirmed until Tina approves.</p><div id="tTina"></div></div>
         <div class="box"><h3>Approved: send the confirmation</h3><p class="hint">Copy the filled-in confirmation, send it, then mark it sent.</p><div id="tConf"></div></div>
@@ -736,6 +736,7 @@ async function names(){if(!user?.profiles)return;const ids=[...new Set([...S.log
   db=hub.db;user=hub.user;sample=hub.sample;cm=hub.cm;
   setMode(MODE);
   try{S.owner=!!(await user.isOwner());S.me=user.id();S.write=(await user.can('data.write'))!==false}catch{}
+  document.body.classList.toggle('is-owner', !!S.owner);
   $('#whoTxt').textContent=S.owner?'Viewing as Tina (approver)':S.write?'Viewing as team':'View only';
   const timer=setTimeout(()=>setLive(false,"Can't reach the live data yet"),10000);
   db.collection('clients').onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());S.clients=c;clientOpts()},()=>{});
