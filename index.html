@@ -163,9 +163,9 @@ a{color:var(--flame)}
       <div>
         <div class="box ownerOnly"><h3>Shortlisted</h3><p class="hint">Creators the AI found or staff added. Only Tina can approve; approved creators move to "Invites to send".</p><div id="tShortAll"></div><div id="tShort"></div></div>
          <div class="box"><h3>Invites sent</h3><p class="hint">Creators the invitation has gone to. Their replies are handled in Instagram, not here.</p><div id="tToInv"></div></div>
-        <div class="box"><h3>Waiting for Tina's OK</h3><p class="hint">Proposed bookings. Nothing gets confirmed until Tina approves.</p><div id="tTina"></div></div>
-        <div class="box"><h3>Approved: send the confirmation</h3><p class="hint">Copy the filled-in confirmation, send it, then mark it sent.</p><div id="tConf"></div></div>
-        <div class="box"><h3>Sign-up form is in: check and propose</h3><p class="hint">Check the type, time and weekly cap, then send to Tina.</p><div id="tBooked"></div></div>
+        <div class="box"><h3>With the client</h3><p class="hint">Sent to the client. Waiting on their answer.</p><div id="tTina"></div></div>
+        <div class="box"><h3>Confirmed</h3><p class="hint">The client said yes. Copy the row for the sheet, or send the confirmation.</p><div id="tConf"></div></div>
+        <div class="box"><h3>Form in</h3><p class="hint">A form answer arrived. Add it to the client sheet, or reject.</p><div id="tBooked"></div></div>
       </div>
       <div>
         <div class="box"><h3>Said yes: send the form link</h3><div id="tReplied"></div></div>
@@ -358,9 +358,9 @@ function renderToday(){const k=C();if(!k)return;
   const shl=st('shortlist');$('#tShortAll').innerHTML=S.owner&&shl.length>1?`<div class="acts" style="margin-bottom:8px"><button class="okb" data-act="okall">Approve all ${shl.length}${S.okAll?': click again to confirm':''}</button></div>`:'';
   $('#tShort').innerHTML=rows(shl,c=>S.owner?`<button class="okb" data-act="mv" data-to="to_invite" ${I(c)}>Approve</button><button data-act="mv" data-to="out" ${I(c)}>No</button>${open(c)}`:`<span class="stg">Waiting for Tina</span>${open(c)}`,(k.inviteReq&&['open','working','with_codex'].includes(k.inviteReq.status))?'The shortlist is being built. It appears here within about an hour (8am–10pm).':'No one shortlisted.');
   $('#tToInv').innerHTML=rows(st('invited'),c=>'',"No invitations sent yet.");
-  $('#tTina').innerHTML=rows(st('proposed'),c=>S.owner?`<button class="okb" data-act="approve" ${I(c)}>Approve</button>${open(c)}`:`<span class="stg">Waiting</span>${open(c)}`,'Nothing waiting.');
-  $('#tConf').innerHTML=rows(st('approved'),c=>`<button class="pri" data-act="copyconf" ${I(c)}>Copy message</button><button data-act="mv" data-to="confirmed" ${I(c)}>Mark sent</button>`,'Nothing to confirm.');
-  $('#tBooked').innerHTML=rows(st('booked'),c=>`<button class="pri" data-open="${esc(c.id)}">Check</button><button type="button" data-act="copysheet" data-id="${esc(c.id)}">Copy for sheet</button>`,'No new forms.');
+  $('#tTina').innerHTML=rows(st('proposed'),c=>`<button class="okb" data-act="confirmbk" data-id="${esc(c.id)}">Confirmed</button><button data-act="mv" data-to="out" ${I(c)}>Rejected</button><button data-act="needschange" data-id="${esc(c.id)}">Needs changes</button>`,'Nothing with the client.');
+  $('#tConf').innerHTML=rows(st('confirmed'),c=>`<button type="button" data-act="copysheet" data-id="${esc(c.id)}">Copy for sheet</button><button class="pri" data-act="copyconf" ${I(c)}>Copy confirmation</button>`,'Nothing confirmed yet.');
+  $('#tBooked').innerHTML=rows(st('booked'),c=>`<button class="pri" data-act="addsheet" data-id="${esc(c.id)}">Add to client sheet</button><button data-act="mv" data-to="out" ${I(c)}>Rejected</button>`,'No new forms.');
   $('#tReplied').innerHTML=rows(st('replied'),c=>`<button class="pri" data-act="copyform" ${I(c)}>Copy form link</button><button data-act="mv" data-to="form_sent" ${I(c)}>Mark sent</button>`,'Move a creator to "Said yes" when they reply interested.');
   $('#postHint').textContent=`Post due within ${k.postDays||7} days of the visit.`;
   $('#tPost').innerHTML=rows([...st('confirmed'),...st('picked'),...st('draft')],open,'No visits yet.');
@@ -480,7 +480,7 @@ async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='n
   if(a==='exitview'){S.me=S.realMe;S.owner=true;S.viewAs=null;applyAccess();render();return}
   cid=cid||S.cur;const k=C(cid),c=id&&byId(cid,id);
   if(a==='close'){S.open=null;drawer();return}
-  if(a==='copysheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');return copy(row)}if(a==='copyform')return copy(fill(k.tpl?.form,k,c));
+  if(a==='addsheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');copy(row);if(await save(cid,id,{stage:'proposed'},c.h+' \u2192 sent to client'))toast(c.h+': added to the sheet, now with the client');return}if(a==='confirmbk'){if(!c)return;if(await save(cid,id,{stage:'confirmed'},c.h+' \u2192 confirmed by client'))toast(c.h+': confirmed');return}if(a==='needschange'){if(!c)return;if(await save(cid,id,{needsChange:true,needsChangeAt:Date.now()},c.h+' needs changes'))toast(c.h+': marked needs changes');return}if(a==='copysheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');return copy(row)}if(a==='copyform')return copy(fill(k.tpl?.form,k,c));
   if(a==='copyconf')return copy(fill(k.tpl?.confirm,k,c));   if(a==='copyinv')return copy(fill(k.tpl?.invite,k,c));
   if(a==='takeover'){if(!db)return;try{await db.doc('campaigns/'+cid).update({runBy:S.me||''});toast("You're now running this campaign.")}catch{toast('Could not save.')}return}
   if(a==='status'){if(!db)return;const done=k.status!=='done';try{await db.doc('campaigns/'+cid).update({status:done?'done':'active'});toast(done?'Campaign marked finished.':'Campaign reopened.')}catch{toast('Could not save.')}return}
