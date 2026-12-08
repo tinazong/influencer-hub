@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign status</title>
+<style>
+  :root{--ink:#111;--paper:#f4f1ea;--line:#dcd6c8;--mute:#6b6559;--ok:#2f6b46}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,-apple-system,Helvetica,Arial,sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:40px 22px 80px}
+  h1{font:800 34px/1.1 Archivo,-apple-system,Helvetica,Arial,sans-serif;margin:0 0 6px;letter-spacing:-.5px}
+  .sub{color:var(--mute);margin:0 0 26px}
+  .card{background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:20px 22px;margin:0 0 18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}
+  .lab{font:600 11px/1.4 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  .val{margin-top:2px}
+  .big{font:800 30px/1 Archivo,sans-serif}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1.5px solid var(--ink);border-radius:14px;overflow:hidden}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px}
+  th{font:600 11px/1.4 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:#faf8f3}
+  tr:last-child td{border-bottom:0}
+  .st{display:inline-block;font:600 12px/1 Inter,sans-serif;padding:3px 9px;border-radius:99px;background:#eee}
+  .st.Confirmed{background:#e4efe6;color:var(--ok)}
+  .st.Posted{background:#e4efe6;color:var(--ok)}
+  .st.Pending{background:#fdf0d8;color:#8a6d1f}
+  .note{color:var(--mute);font-size:14px;margin-top:18px}
+  .empty{padding:26px;text-align:center;color:var(--mute)}
+  a{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Loading…</h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="card" id="facts" hidden>
+    <div class="grid">
+      <div><div class="lab">Slots filled</div><div class="val big" id="slots">—</div></div>
+      <div><div class="lab">Offer</div><div class="val" id="offer">—</div></div>
+      <div><div class="lab">Where</div><div class="val" id="where">—</div></div>
+      <div><div class="lab">Deliverables</div><div class="val" id="deliv">—</div></div>
+    </div>
+  </div>
+
+  <table id="tbl" hidden>
+    <thead><tr><th>Creator</th><th>Status</th><th>Visit</th><th>Post</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <p class="note" id="note"></p>
+</div>
+
+<script>
+const URL = 'https://dmbpbhdyoxfiayongnqt.supabase.co';
+const KEY = 'sb_publishable_llWQOvJjXGt1l_G4DvlKwg_OISY6ZpZ';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const token = new URLSearchParams(location.search).get('c');
+
+async function run() {
+  if (!token) { document.getElementById('title').textContent = 'Link incomplete'; return; }
+  let data = null;
+  try {
+    const res = await fetch(URL + '/rest/v1/rpc/public_campaign', {
+      method: 'POST',
+      headers: { apikey: KEY, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_token: token })
+    });
+    data = await res.json();
+  } catch (e) {}
+
+  if (!data) {
+    document.getElementById('title').textContent = 'This link is not active';
+    document.getElementById('sub').textContent = 'Ask your contact at Innovation HQ for a current link.';
+    return;
+  }
+
+  document.title = data.client + ' — ' + data.name;
+  document.getElementById('title').textContent = data.client || '';
+  document.getElementById('sub').textContent = data.name || '';
+
+  const creators = data.creators || [];
+  const confirmed = creators.filter(c => c.stage === 'Confirmed' || c.stage === 'Posted').length;
+
+  document.getElementById('facts').hidden = false;
+  document.getElementById('slots').textContent = confirmed + ' of ' + (data.slots || '—');
+  document.getElementById('offer').textContent = data.offer || '—';
+  document.getElementById('where').textContent = data.location || '—';
+  document.getElementById('deliv').textContent = (data.deliverables || []).join(' · ') || '—';
+
+  const tbl = document.getElementById('tbl');
+  const rows = document.getElementById('rows');
+  if (!creators.length) {
+    tbl.hidden = true;
+    document.getElementById('note').textContent = 'No creators confirmed yet.';
+    return;
+  }
+  tbl.hidden = false;
+  rows.innerHTML = creators.map(c => `<tr>
+      <td><b>@${esc(String(c.handle).replace(/^@/, ''))}</b>${c.followers ? `<div class="lab">${esc(c.followers)} followers</div>` : ''}</td>
+      <td><span class="st ${esc(c.stage)}">${esc(c.stage)}</span></td>
+      <td>${esc([c.date, c.time].filter(Boolean).join(' · ')) || '—'}</td>
+      <td>${c.post ? `<a href="${esc(c.post)}" target="_blank" rel="noopener">View</a>` : '—'}</td>
+    </tr>`).join('');
+
+  document.getElementById('note').textContent = 'Updated ' + new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }) + '.';
+}
+run();
+</script>
+</body>
+</html>
