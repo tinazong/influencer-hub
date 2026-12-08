@@ -612,21 +612,26 @@
   async function notify(text) {
     var s = await ensureSession();
     if (!s) throw new Error('not signed in');
-    var res = await fetch(CFG.url + '/functions/v1/notify', {
+    // Email is sent by the database, not by an edge function: Cloudflare blocks the
+    // edge runtime's requests to the email provider.
+    var res = await fetch(CFG.url + '/rest/v1/rpc/alert_now', {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         authorization: 'Bearer ' + s.access_token,
         apikey: CFG.key,
       },
-      body: JSON.stringify({ title: 'Influencer Hub', body: String(text || '').slice(0, 900) }),
+      body: JSON.stringify({
+        p_subject: 'Influencer Hub',
+        p_body: String(text || '').slice(0, 900),
+      }),
     });
     if (!res.ok) {
       var detail = '';
       try { detail = await res.text(); } catch (e) {}
-      throw new Error('notify ' + res.status + ': ' + detail.slice(0, 120));
+      throw new Error('alert ' + res.status + ': ' + detail.slice(0, 120));
     }
-    return 'sent to WeChat';
+    return 'emailed to Tina';
   }
 
   var comments = {
@@ -708,7 +713,7 @@
         },
         user: user,
         sample: sample,
-        cm: null, // notifications deliberately off. Point this at `comments` to re-enable WeChat alerts.
+        cm: comments, // alerts now go by email, via the database
       };
     },
     signOut: function () {
