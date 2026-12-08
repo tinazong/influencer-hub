@@ -480,7 +480,7 @@ async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='n
   if(a==='exitview'){S.me=S.realMe;S.owner=true;S.viewAs=null;applyAccess();render();return}
   cid=cid||S.cur;const k=C(cid),c=id&&byId(cid,id);
   if(a==='close'){S.open=null;drawer();return}
-  if(a==='addsheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');copy(row);if(await save(cid,id,{stage:'proposed'},c.h+' \u2192 sent to client'))toast(c.h+': added to the sheet, now with the client');return}if(a==='confirmbk'){if(!c)return;if(await save(cid,id,{stage:'confirmed'},c.h+' \u2192 confirmed by client'))toast(c.h+': confirmed');return}if(a==='needschange'){if(!c)return;if(await save(cid,id,{needsChange:true,needsChangeAt:Date.now()},c.h+' needs changes'))toast(c.h+': marked needs changes');return}if(a==='copysheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');return copy(row)}if(a==='copyform')return copy(fill(k.tpl?.form,k,c));
+  if(a==='postthis'){if(!c)return;const u=(c.postSuggestion&&c.postSuggestion.url)||'';if(!u){toast('No suggested link yet.');return}if(await save(cid,id,{stage:'posted',post:u,postedAt:Date.now()},c.h+' posted: '+u))toast(c.h+': marked posted');return}if(a==='postpaste'){if(!c)return;const u=(prompt('Paste the post link')||'').trim();if(!u)return;if(!/^https:\/\//.test(u)){toast('That needs to be a full https link.');return}if(await save(cid,id,{stage:'posted',post:u,postedAt:Date.now()},c.h+' posted: '+u))toast(c.h+': marked posted');return}if(a==='addsheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');copy(row);if(await save(cid,id,{stage:'proposed'},c.h+' \u2192 sent to client'))toast(c.h+': added to the sheet, now with the client');return}if(a==='confirmbk'){if(!c)return;if(await save(cid,id,{stage:'confirmed',confirmedAt:Date.now()},c.h+' \u2192 confirmed by client'))toast(c.h+': confirmed');return}if(a==='needschange'){if(!c)return;if(await save(cid,id,{needsChange:true,needsChangeAt:Date.now()},c.h+' needs changes'))toast(c.h+': marked needs changes');return}if(a==='copysheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');return copy(row)}if(a==='copyform')return copy(fill(k.tpl?.form,k,c));
   if(a==='copyconf')return copy(fill(k.tpl?.confirm,k,c));   if(a==='copyinv')return copy(fill(k.tpl?.invite,k,c));
   if(a==='takeover'){if(!db)return;try{await db.doc('campaigns/'+cid).update({runBy:S.me||''});toast("You're now running this campaign.")}catch{toast('Could not save.')}return}
   if(a==='status'){if(!db)return;const done=k.status!=='done';try{await db.doc('campaigns/'+cid).update({status:done?'done':'active'});toast(done?'Campaign marked finished.':'Campaign reopened.')}catch{toast('Could not save.')}return}
@@ -745,6 +745,40 @@ function nextOf(id){
   if(need && s.conf<need) return {who:nm(k.runBy), what:'chase '+(need-s.conf)+' more confirmed'};
   if(need && s.posted<need) return {who:nm(k.runBy), what:'collect the post links'};
   return {who:nm(k.runBy), what:'on track'};
+}
+function renderStep5(){
+  const host=document.getElementById('v-s5');
+  if(!host) return;
+  const k=C(); if(!k) return;
+  const cr=CR();
+  const day=86400000, now=Date.now();
+  const mine=cr.filter(c=>['confirmed','picked','draft','posted'].includes(c.stage));
+  const when=c=>c.visitedAt||c.confirmedAt||c.at||now;
+  const days=c=>Math.floor((now-when(c))/day);
+  const open=mine.filter(c=>!c.post);
+  const late=open.filter(c=>days(c)>=7).sort((a,b)=>days(b)-days(a));
+  const early=open.filter(c=>days(c)<7).sort((a,b)=>days(b)-days(a));
+  const done=mine.filter(c=>!!c.post).sort((a,b)=>days(a)-days(b));
+  const row=(c,flag)=>`<div class="row"><div class="rmain"><b>${esc(c.h||c.id)}</b>${c.name?' <span class="stg">'+esc(c.name)+'</span>':''}
+    <div class="stg">${esc(SL[c.stage]||c.stage)} · ${days(c)} day${days(c)===1?'':'s'} since ${c.visitedAt?'the visit':(c.confirmedAt?'confirmation':'it moved on')}</div>
+    ${c.postSuggestion&&c.postSuggestion.url?`<div class="stg">suggested: <a href="${esc(c.postSuggestion.url)}" target="_blank" rel="noopener">${esc(c.postSuggestion.url.replace('https://www.instagram.com',''))}</a></div>`:''}
+    ${c.post?`<div class="stg"><a href="${esc(c.post)}" target="_blank" rel="noopener">${esc(String(c.post).replace('https://www.instagram.com',''))}</a></div>`:''}
+  </div>
+  <div class="racts">
+    ${c.post?'<span class="stg">Posted</span>':`${c.postSuggestion&&c.postSuggestion.url?`<button class="pri" data-act="postthis" data-id="${esc(c.id)}">Use this link</button>`:''}<button data-act="postpaste" data-id="${esc(c.id)}">Paste link</button>`}
+  </div></div>`;
+  host.innerHTML = `
+    <div class="pagehead"><h2>Step 5: Visits &amp; posts</h2>
+      <p>Influencer manager · Confirm visits, collect the post links, close the loop.${late.length?' <b>'+late.length+' post'+(late.length>1?'s':'')+' overdue.</b>':''}</p></div>
+    <div class="box"><h3>Posts to check (${late.length})</h3>
+      <p class="hint">Visited or confirmed 7+ days ago and still no post link. Check the creator's profile, then mark it.</p>
+      <div id="s5Late">${late.length?late.map(c=>row(c,1)).join(''):'<p class="stg">Nothing overdue.</p>'}</div></div>
+    <div class="box"><h3>Waiting on the post (${early.length})</h3>
+      <p class="hint">Inside the first week. No action needed yet.</p>
+      <div id="s5Early">${early.length?early.map(c=>row(c,0)).join(''):'<p class="stg">Nothing here.</p>'}</div></div>
+    <div class="box"><h3>Posted (${done.length})</h3>
+      <p class="hint">Link collected. These count towards the posted bar.</p>
+      <div id="s5Done">${done.length?done.map(c=>row(c,0)).join(''):'<p class="stg">Nothing posted yet.</p>'}</div></div>`;
 }
 async function names(){if(!user?.profiles)return;const ids=[...new Set([...S.log.map(l=>l.by),...Object.values(S.all).map(k=>k.runBy),...Object.keys(S.people)].filter(Boolean))].filter(i=>!(i in S.names));if(!ids.length)return;
   for(const i of ids)S.names[i]='';try{const ps=await user.profiles(ids);for(const i of ids)S.names[i]=ps?.[i]?.name||''}catch{}render()}
