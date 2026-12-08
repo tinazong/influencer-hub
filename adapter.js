@@ -442,6 +442,52 @@
     });
   }
 
+
+  // ---------- backup ----------
+  // Free Supabase has no automatic backups, so the hub carries its own: one click,
+  // every table, a file you keep. Cheap insurance against the only copy going missing.
+
+  function mountBackupButton() {
+    if (document.getElementById('hubBackup')) return;
+    var b = document.createElement('button');
+    b.id = 'hubBackup';
+    b.type = 'button';
+    b.textContent = 'Download backup';
+    b.title = 'Save a copy of every campaign, creator and log line';
+    b.style.cssText =
+      'position:fixed;right:14px;bottom:14px;z-index:9000;padding:9px 13px;' +
+      'border:1.5px solid #111;border-radius:9px;background:#fff;color:#111;' +
+      'font:600 12px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #111';
+    b.onclick = async function () {
+      var label = b.textContent;
+      b.disabled = true;
+      b.style.opacity = '0.6';
+      b.textContent = 'Packing…';
+      try {
+        var tables = ['clients', 'people', 'campaigns', 'campaign_creators',
+                      'campaign_log', 'campaign_changes', 'settings'];
+        var out = { exportedAt: new Date().toISOString(), project: CFG.url, tables: {} };
+        for (var i = 0; i < tables.length; i++) {
+          out.tables[tables[i]] = await rest(tables[i] + '?select=*');
+        }
+        var blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'hub-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        b.textContent = 'Saved';
+        setTimeout(function () { b.textContent = label; b.disabled = false; b.style.opacity = ''; }, 2500);
+      } catch (e) {
+        b.textContent = 'Backup failed';
+        setTimeout(function () { b.textContent = label; b.disabled = false; b.style.opacity = ''; }, 3500);
+        throw e;
+      }
+    };
+    document.body.appendChild(b);
+  }
+
   // ---------- public ----------
 
   window.Hub = {
@@ -457,6 +503,7 @@
         // the bootstrap function yet.
       }
       await ensurePerson();
+      mountBackupButton();
       return {
         db: {
           collection: function (p) {
