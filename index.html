@@ -733,7 +733,13 @@ function nextOf(id){
   const nm=u=>u?who(u):'someone';
   if(k.status==='done') return {who:'', what:'finished'};
   const ks=(k.kit&&k.kit.status)||'';
-  if(ks==='requested'||ks==='waiting_tina') return {who:'Tina', what:'build the campaign kit'};
+  const links=k.links||{};
+  const missing=[];
+  if(!links.form) missing.push('sign-up form');
+  if(!links.tracker) missing.push('responses sheet');
+  if(!(k.tpl&&Object.keys(k.tpl).length)) missing.push('messages');
+  if(ks!=='live') missing.push('kit sign-off');
+  if(missing.length) return {who:'Tina', what:'finish the kit: '+missing.join(', ')};
   if(ks==='ready') return {who:nm(k.lead), what:'sign off the kit and messages'};
   if(!k.factsOK) return {who:nm(k.lead), what:'sign off the brief facts'};
   if(!k.tplOK) return {who:nm(k.lead), what:'sign off the messages'};
