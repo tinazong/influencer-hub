@@ -209,7 +209,7 @@ const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],
 const KITS={requested:'requested, waiting for someone to build it',building:'being built',waiting_tina:'waiting for Tina',ready:'ready, waiting for Tina to publish',live:'live',update_requested:'change requested, waiting for someone to update it'};
 const SL=Object.fromEntries(STAGES),ORDER=STAGES.map(s=>s[0]);
 const STEPS=[['Brief','Client lead','Fill in and submit the brief, including every fact the messages need.'],
- ['Kit & sign-off','Client lead, then Tina','Claude sets up the sign-up form, influencer sheet and messages. Then two sign-offs at the top of this page: the client lead (information and messaging are correct), then Tina (messages are OK to send). Messages stay greyed out until both are done.'],
+ ['Kit & sign-off','Client lead, then Tina','The sign-up form, influencer sheet and messages have to exist before this step. Then two sign-offs at the top of this page: the client lead (information and messaging are correct), then Tina (messages are OK to send). Messages stay greyed out until both are done.'],
  ['Invites','Influencer manager','Starts by itself after sign-off: Claude builds the shortlist, Tina approves, the influencer manager sends the invites and marks them sent.'],['Bookings','Influencer manager','Replies, form links, proposes bookings. Tina approves each booking.'],
  ['Visits & posts','Influencer manager','Confirms, checks visits, drafts and posts.'],['Wrap-up','Influencer manager','Marks the campaign finished; Claude writes the summary.']];
 const BOOKED=['approved','confirmed','picked','draft','posted'];
