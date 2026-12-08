@@ -206,7 +206,7 @@ a{color:var(--flame)}
 <script>
 {
 const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],['invited','Invited'],['replied','Said yes'],['form_sent','Form link sent'],['booked','Form in: check'],['proposed','With Tina'],['approved','Approved: confirm'],['confirmed','Confirmed'],['picked','Visited / picked up'],['draft','Draft in'],['posted','Posted'],['out','Not going ahead']];
-const KITS={requested:'requested, Claude builds it next check',building:'being built',waiting_tina:'waiting for Tina',ready:'ready, waiting for Tina to publish',live:'live',update_requested:'change requested, Claude updates it next check'};
+const KITS={requested:'requested, waiting for someone to build it',building:'being built',waiting_tina:'waiting for Tina',ready:'ready, waiting for Tina to publish',live:'live',update_requested:'change requested, waiting for someone to update it'};
 const SL=Object.fromEntries(STAGES),ORDER=STAGES.map(s=>s[0]);
 const STEPS=[['Brief','Client lead','Fill in and submit the brief, including every fact the messages need.'],
  ['Kit & sign-off','Client lead, then Tina','Claude sets up the sign-up form, influencer sheet and messages. Then two sign-offs at the top of this page: the client lead (information and messaging are correct), then Tina (messages are OK to send). Messages stay greyed out until both are done.'],
