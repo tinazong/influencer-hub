@@ -732,11 +732,13 @@ function nextOf(id){
   const k=S.camps[id]||{}, s=stats(id);
   const nm=u=>u?who(u):'someone';
   if(k.status==='done') return {who:'', what:'finished'};
-  if(!(k.kit&&k.kit.status==='live')) return {who:nm(k.lead||k.runBy), what:'build the kit, then sign off the messages'};
+  const ks=(k.kit&&k.kit.status)||'';
+  if(ks==='requested'||ks==='waiting_tina') return {who:'Tina', what:'build the campaign kit'};
+  if(ks==='ready') return {who:nm(k.lead), what:'sign off the kit and messages'};
   if(!k.factsOK) return {who:nm(k.lead), what:'sign off the brief facts'};
   if(!k.tplOK) return {who:nm(k.lead), what:'sign off the messages'};
   if(s.booked) return {who:nm(k.runBy), what:'add '+s.booked+' form answer'+(s.booked>1?'s':'')+' to the client sheet'};
-  if(s.replied) return {who:nm(k.runBy), what:'send the form link to '+s.replied};
+  if(s.replied) return {who:nm(k.runBy), what:'send the form link to '+s.replied+' creator'+(s.replied>1?'s':'')};
   if(s.prop) return {who:nm(k.lead), what:"get the client's answer on "+s.prop};
   if(!s.total) return {who:nm(k.runBy), what:'send the invites'};
   const need=s.need||0;
