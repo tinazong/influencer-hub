@@ -151,7 +151,7 @@ a{color:var(--flame)}
   </section>
   <section class="view" id="v-today">
     <div class="box" id="soBox" hidden style="border-color:var(--flame)"><h3>Sign-off</h3><p class="hint">Both are needed before any message is used, and again after a change. The messages below stay greyed out until then. Nothing is sent from here.</p><div id="soCards"></div></div>
-    <div class="box" id="flagBox" hidden style="border-color:var(--flame)"><h3>Red flags</h3><p class="hint">Raised before the migration. These do not recompute yet, so treat them as a snapshot as of 8 December and ask Tina to clear them by hand.</p><div id="tFlags"></div></div>
+    <details class="box" id="flagBox" hidden style="border-color:var(--flame)"><summary><b>Red flags</b></summary><div id="tFlags"></div></details>
     <details class="box" hidden><summary><b>What counts as a red flag</b></summary><ul class="rules" style="margin-top:10px">
       <li>A booking confirmed without Tina's recorded approval.</li><li>More approved bookings in a week than the cap, or more of a creator type than the brief asks for.</li>
       <li>A do-not-book creator moved past "Said yes".</li><li>A confirmation sent while the messages weren't approved.</li>
@@ -257,7 +257,7 @@ function moreN(k,cr){return Math.min(50,Math.max(10,openSlots(k,cr)*10))}
 function renderSteps(){const k=C(),el=$('#stepBar');if(!k){el.hidden=true;return}const cr=S.cr[S.cur]||[],n=curStep(k,cr),vw=/^s\d$/.test(S.tab||'')?+S.tab.slice(1):0;
   el.hidden=false;el.innerHTML=`<div class="steps">${STEPS.map(([t,w],i)=>`<button type="button" class="st ${i+1<n?'dn':i+1===n?'on':''} ${i+1===vw?'vw':''}" data-step="${i+1}"><b>${i+1}. ${esc(t)}</b><i>${esc(w)}</i></button>`).join('')}</div>
   <div class="stepnow"><b>Now at step ${n}:</b> ${esc(STEPS[n-1][2])}${n===2&&vw!==2?' <button type="button" data-tabgo="s2">Go to kit & sign-off</button>':''}${S.owner&&n===2?' <button type="button" data-act="skipstep" title="Tina only: move on without the normal sign-offs (for testing or urgent cases). Logged.">'+(S.skipArm===S.cur?'Click again to skip (logged as your override)':'Skip this step (Tina)')+'</button>':''}</div>
-  <div class="stepnav">${vw>1?`<button type="button" data-step="${vw-1}">← Step ${vw-1}: ${esc(STEPS[vw-2][0])}</button>`:''}${vw&&vw<STEPS.length?`<button type="button" data-step="${vw+1}">Step ${vw+1}: ${esc(STEPS[vw][0])} →</button>`:''}${vw!==n?`<button type="button" data-step="${n}">Back to where we are (step ${n})</button>`:''}<button type="button" data-tabgo="all">All creators</button></div>`}
+  `}
 const LOCK=['approved','confirmed','picked','draft','posted'],LIVE=['booked','proposed',...LOCK];
 const S={all:{},acc:{},people:{},camps:{},cr:{},log:[],cur:null,tab:null,owner:false,me:null,write:true,q:'',open:null,names:{},mine:false,brief:''};
 let db=null,user=null,sample=null,cm=null,logUn=null,chUn=null;const subs={};
@@ -353,7 +353,7 @@ function renderTop(){const k=C();if(!k)return;const l=CR();
 function rows(list,btn,empty){return list.length?list.map(c=>`<div class="row"><div class="m"><b>${esc(c.h)}</b><div>${meta(C(),c)}</div>${warns(S.cur,c).map(x=>`<div class="warn">${esc(x)}</div>`).join('')}</div>${btn(c)}</div>`).join(''):`<p class="empty">${esc(empty)}</p>`}
 const st=s=>CR().filter(c=>c.stage===s).sort((a,b)=>(a.date||'z').localeCompare(b.date||'z'));
 function renderToday(){const k=C();if(!k)return;
-  const fl=[].concat(k.flags||[]);$('#flagBox').hidden=!fl.length;$('#tFlags').innerHTML=fl.map(f=>`<div class="row"><div class="m"><b>${esc(f.text||'')}</b>${f.at?`<div>Raised ${esc(ago(f.at))}</div>`:''}</div><span class="stg">${f.level==='amber'?'Amber':'Red'}</span></div>`).join('');
+  const fl=[].concat(k.flags||[]);$('#flagBox').hidden=!fl.length;var _fb=document.querySelector('#flagBox summary b');if(_fb)_fb.textContent='Red flags ('+fl.length+')';$('#tFlags').innerHTML=fl.map(f=>`<div class="row"><div class="m"><b>${esc(f.text||'')}</b>${f.at?`<div>Raised ${esc(ago(f.at))}</div>`:''}</div><span class="stg">${f.level==='amber'?'Amber':'Red'}</span></div>`).join('');
   const open=c=>`<button data-open="${esc(c.id)}">Open</button>`,I=c=>`data-id="${esc(c.id)}"`;
   const shl=st('shortlist');$('#tShortAll').innerHTML=S.owner&&shl.length>1?`<div class="acts" style="margin-bottom:8px"><button class="okb" data-act="okall">Approve all ${shl.length}${S.okAll?': click again to confirm':''}</button></div>`:'';
   $('#tShort').innerHTML=rows(shl,c=>S.owner?`<button class="okb" data-act="mv" data-to="to_invite" ${I(c)}>Approve</button><button data-act="mv" data-to="out" ${I(c)}>No</button>${open(c)}`:`<span class="stg">Waiting for Tina</span>${open(c)}`,(k.inviteReq&&['open','working','with_codex'].includes(k.inviteReq.status))?'The shortlist is being built. It appears here within about an hour (8am–10pm).':'No one shortlisted.');
