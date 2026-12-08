@@ -449,7 +449,7 @@ function render(){const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.dis
   
   const h=(location.hash||'').slice(1),cid=h.startsWith('c-')?h.slice(2):null,v=cid&&S.camps[cid]?'camp':h==='new'?'new':h==='team'?'team':'home';
   if(v==='camp'&&cid!==S.cur)openCamp(cid);if(v!=='camp'&&S.cur)openCamp(null);
-  const k=C();$('#tabs').hidden=true;if(v==='camp'&&!S.tab)S.tab='s'+curStep(k,CR());$('#topGrid').hidden=!(v==='camp'&&(S.tab==='s4'||S.tab==='s5'||S.tab==='all'));$('#flagWrap').hidden=!(v==='camp'&&[].concat(k.flags||[]).length);
+  const k=C();$('#tabs').hidden=true;if(v==='camp'&&!S.tab)S.tab='s'+curStep(k,CR());$('#topGrid').hidden=!(v==='camp'&&(S.tab==='s4'||S.tab==='s5'||S.tab==='all'));var capCol=document.getElementById('weeks');if(capCol&&capCol.parentElement)capCol.parentElement.hidden=!(Number(k.cap)>0);$('#flagWrap').hidden=!(v==='camp'&&[].concat(k.flags||[]).length);
   $('#crumb').innerHTML=v==='home'?'':'<a href="#campaigns">← All campaigns</a>';
   $('#title').textContent=v==='camp'?k.client+' · '+k.name:v==='new'?'New campaign':'Influencer hub';
   $('#sub').textContent=v==='camp'?[k.offer,k.location,k.cap?`Max ${k.cap} bookings a week`:''].filter(Boolean).join(' · '):v==='new'?'Fill in the brief form (or paste a brief you already have), check the brief and setup, then create. Then add the creators you invited.':'Every influencer campaign in one place. Staff run the campaigns; Tina approves every booking before it\'s confirmed.';
