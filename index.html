@@ -246,7 +246,7 @@ function layoutSteps(){const mv=(to,el)=>{if(el)$('#'+to).appendChild(el)},bx=id
   $('#ph2').after($('#soBox'));const kp=$('#kpBox');kp.classList.remove('box');kp.style.cssText='border-top:1px solid var(--line);margin-top:14px;padding-top:12px';kp.querySelector('h3').outerHTML='<h4 style="margin:0 0 4px">Report a problem with the sign-up form or influencer sheet</h4>';$('#s2Box').appendChild(kp);
   const s4=$('#s4More');mv('v-s3',bx('tShort'));mv('v-s3',bx('tToInv'));mv('v-s3',s4);mv('v-s3',$('#addF'));
   ['tReplied','tBooked','tTina','tConf'].forEach(i=>mv('v-s4',bx(i)));
-  mv('v-s5',bx('tPost'));
+  /* step 5 is drawn by renderStep5() */
   mv('v-all',$('#v-pipeline .tools'));mv('v-all',$('#board'));
   mv('v-s6',bx('tLog'))}
 function slotTotal(k){return (k.slots||[]).reduce((a,x)=>a+(+x.n||0),0)}
