@@ -120,6 +120,132 @@
     return out ? JSON.parse(out) : null;
   }
 
+
+  // ---------- realtime ----------
+  // Live updates over a websocket instead of asking every 15 seconds. On any change
+  // event we simply re-fetch that one collection, so the data shape the UI receives is
+  // identical to the polling version and correctness does not depend on decoding WAL
+  // payloads. A slow 60s poll stays as a safety net if the socket drops.
+
+  var RT = (function () {
+    var ws = null;
+    var refSeq = 0;
+    var beat = null;
+    var reopen = null;
+    var subs = [];
+    var joined = {};
+
+    function socketUrl() {
+      var base = CFG.url.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:');
+      return base + '/realtime/v1/websocket?apikey=' + enc(CFG.key) + '&vsn=1.0.0';
+    }
+
+    function send(frame) {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify(frame));
+    }
+
+    function joinAll() {
+      subs.forEach(function (sub) {
+        if (joined[sub.topic]) return;
+        joined[sub.topic] = true;
+        send({
+          topic: sub.topic,
+          event: 'phx_join',
+          payload: {
+            config: { postgres_changes: sub.changes },
+            access_token: session ? session.access_token : null,
+          },
+          ref: String(++refSeq),
+        });
+      });
+    }
+
+    function onMessage(ev) {
+      var msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.event !== 'postgres_changes') return;
+      subs.forEach(function (sub) {
+        if (sub.topic !== msg.topic) return;
+        try { sub.fn(msg.payload); } catch (e) {}
+      });
+    }
+
+    function shutdown() {
+      if (beat) { clearInterval(beat); beat = null; }
+      joined = {};
+      if (ws) {
+        try { ws.onclose = null; ws.close(); } catch (e) {}
+        ws = null;
+      }
+    }
+
+    function scheduleReconnect() {
+      if (reopen || !subs.length) return;
+      reopen = setTimeout(function () { reopen = null; open(); }, 4000);
+    }
+
+    async function open() {
+      if (!subs.length) return;
+      if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+      var s = await ensureSession();
+      if (!s) return;
+      try {
+        ws = new WebSocket(socketUrl());
+      } catch (e) {
+        scheduleReconnect();
+        return;
+      }
+      ws.onopen = function () {
+        joinAll();
+        beat = setInterval(function () {
+          send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++refSeq) });
+        }, 25000);
+      };
+      ws.onmessage = onMessage;
+      ws.onerror = function () { try { ws.close(); } catch (e) {} };
+      ws.onclose = function () {
+        if (beat) { clearInterval(beat); beat = null; }
+        joined = {};
+        ws = null;
+        scheduleReconnect();
+      };
+    }
+
+    var idSeq = 0;
+
+    function subscribe(table, filter, fn) {
+      var topic = 'realtime:' + table + ':' + (filter || 'all') + ':' + (++idSeq);
+      var changes = [{ event: '*', schema: 'public', table: table }];
+      if (filter) {
+        // Realtime accepts a single equality filter; the refetch applies the full
+        // condition set, so a coarser filter costs nothing but an extra read.
+        var one = String(filter).split('&')[0];
+        var parts = one.split('=');
+        if (parts[0] && parts[1] === 'eq' && parts[2]) {
+          changes[0].filter = parts[0] + '=eq.' + decodeURIComponent(parts[2]);
+        }
+      }
+      var sub = { topic: topic, changes: changes, fn: fn };
+      subs.push(sub);
+      open();
+      return function () {
+        subs = subs.filter(function (x) { return x !== sub; });
+        if (joined[topic]) {
+          delete joined[topic];
+          send({ topic: topic, event: 'phx_leave', payload: {}, ref: String(++refSeq) });
+        }
+        if (!subs.length) shutdown();
+      };
+    }
+
+    return {
+      subscribe: subscribe,
+      state: function () {
+        return { socket: ws ? ws.readyState : null, subs: subs.length, joined: Object.keys(joined).length };
+      },
+    };
+  })();
+
   // ---------- path mapping ----------
 
   var SUBCOLLECTIONS = {
@@ -236,8 +362,11 @@
       return { id: (res && res[0] && res[0].id) || row.id };
     }
 
+    var m = mapPath(this.path);
+    var unsub = RT.subscribe(m.table, m.filter, function () { tick(); });
+
     tick();
-    timer = setInterval(tick, POLL_MS);
+    timer = setInterval(tick, 60000); // safety net only; realtime does the work
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', function () {
         if (!document.hidden) tick();
@@ -247,6 +376,7 @@
     var snap = function () {
       stopped = true;
       if (timer) clearInterval(timer);
+      unsub();
     };
     snap.add = add;
     snap.stop = snap;
@@ -296,11 +426,16 @@
       }
     }
 
+    var m = mapPath(this.path);
+    var filter = m.filter ? m.filter + '&id=eq.' + m.id : 'id=eq.' + m.id;
+    var unsub = RT.subscribe(m.table, filter, function () { tick(); });
+
     tick();
-    timer = setInterval(tick, POLL_MS);
+    timer = setInterval(tick, 60000);
     return function () {
       stopped = true;
       if (timer) clearInterval(timer);
+      unsub();
     };
   };
 
@@ -579,6 +714,10 @@
     signOut: function () {
       writeSession(null);
       location.reload();
+    },
+    // Introspection, for diagnosing whether live updates are actually connected.
+    realtime: function () {
+      return RT.state();
     },
     pollMs: POLL_MS,
   };
