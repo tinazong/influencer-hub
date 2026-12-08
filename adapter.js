@@ -708,7 +708,7 @@
         },
         user: user,
         sample: sample,
-        cm: comments,
+        cm: null, // notifications deliberately off. Point this at `comments` to re-enable WeChat alerts.
       };
     },
     signOut: function () {
