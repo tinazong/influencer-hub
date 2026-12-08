@@ -202,7 +202,7 @@ a{color:var(--flame)}
 <div class="shade" id="shade"></div>
 <aside id="dr" aria-label="Creator details"></aside>
 <div class="toast" id="toast" role="status"></div>
-<script src="adapter.js?v=36fc5bbcc5"></script>
+<script src="adapter.js?v=d2c77b2106"></script>
 <script>
 {
 const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],['invited','Invited'],['replied','Said yes'],['form_sent','Form link sent'],['booked','Form in: check'],['proposed','With Tina'],['approved','Approved: confirm'],['confirmed','Confirmed'],['picked','Visited / picked up'],['draft','Draft in'],['posted','Posted'],['out','Not going ahead']];
@@ -709,7 +709,7 @@ layoutSteps();newForm();render();
 const setLive=(on,t)=>{$('#liveDot').classList.toggle('on',on);$('#liveTxt').textContent=t};
 async function ping(el,text,cid){let r='none';
   if(cm){try{const a=await cm.anchorFor(el);const can=await cm.canSendToClaude().catch(()=>'off');
-    if(can==='available'){await cm.sendToClaude({anchor:a,text});r='sent to Claude'}else{await cm.create({anchor:a,text});r='comment posted ('+can+')'}}catch(e){r='failed: '+(e&&e.code||'error')}}
+    if(can==='available'){await cm.sendToClaude({anchor:a,text});r='sent to WeChat'}else{await cm.create({anchor:a,text});r='comment posted ('+can+')'}}catch(e){r='failed: '+(e&&e.code||'error')}}
   try{await db.collection(`campaigns/${cid}/log`).add({h:'',text:'instant alert: '+r,by:S.me||'',at:Date.now()})}catch{}return r}
 function canSee(id,k){if(S.owner)return true;const a=(S.acc.people||{})[S.me]||{};if(a.all)return true;
   if([k.by,k.runBy,k.lead,k.manager].includes(S.me)&&S.me)return true;return (a.clients||[]).includes(k.client)||(a.camps||[]).includes(id)}

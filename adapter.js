@@ -443,6 +443,37 @@
   }
 
 
+
+  // ---------- alerts ----------
+  // The hub's existing "ping" call sites now reach a person instead of Claude.
+
+  async function notify(text) {
+    var s = await ensureSession();
+    if (!s) throw new Error('not signed in');
+    var res = await fetch(CFG.url + '/functions/v1/notify', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: 'Bearer ' + s.access_token,
+        apikey: CFG.key,
+      },
+      body: JSON.stringify({ title: 'Influencer Hub', body: String(text || '').slice(0, 900) }),
+    });
+    if (!res.ok) {
+      var detail = '';
+      try { detail = await res.text(); } catch (e) {}
+      throw new Error('notify ' + res.status + ': ' + detail.slice(0, 120));
+    }
+    return 'sent to WeChat';
+  }
+
+  var comments = {
+    anchorFor: async function () { return null; },
+    canSendToClaude: async function () { return 'available'; },
+    sendToClaude: async function (o) { return notify(o && o.text); },
+    create: async function (o) { return notify(o && o.text); },
+  };
+
   // ---------- backup ----------
   // Free Supabase has no automatic backups, so the hub carries its own: one click,
   // every table, a file you keep. Cheap insurance against the only copy going missing.
@@ -515,7 +546,7 @@
         },
         user: user,
         sample: null, // wired to DeepSeek in the next step
-        cm: null, // Claude comments replaced by in-hub notifications
+        cm: comments,
       };
     },
     signOut: function () {
