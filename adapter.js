@@ -490,7 +490,12 @@
       var rows = await rest('staff?select=role&user_id=eq.' + enc(s.user.id) + '&limit=1');
       return !!(rows && rows[0] && rows[0].role === 'owner');
     },
-    can: async function () {
+    can: async function (perm) {
+      var s = await ensureSession();
+      if (!s || !s.user) return false;
+      var rows = await rest('people?select=data&id=eq.' + enc(s.user.id) + '&limit=1');
+      var me = (rows && rows[0] && rows[0].data) || {};
+      if (me.viewer === true) return false;   // read-only partner: sees everything, changes nothing
       return true;
     },
     profiles: async function (ids) {
