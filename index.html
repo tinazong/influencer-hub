@@ -300,7 +300,7 @@ function warns(cid,c){const k=C(cid),w=[];
   if(k?.cap>0&&['booked','proposed'].includes(c.stage)&&weekCount(cid,c.date,c.id)>=k.cap)w.push(`That week already has ${k.cap} approved booking${k.cap>1?'s':''}.`);
   const pdays=k?.postDays||7;if(['picked','draft'].includes(c.stage)&&pd(c.date)&&(today()-pd(c.date))/864e5>pdays)w.push(`Post is overdue (over ${pdays} days since the visit).`);
   return w}
-const meta=(k,c)=>[c.name,kf(c.followers)&&kf(c.followers)+' followers',c.guests&&(c.guests+' guests'),c.party&&pLabel(k,c.party),pd(c.date)&&fD(c.date)+(fT(c.time)?' '+fT(c.time):'')].filter(Boolean).map(esc).join(' · ');
+const meta=(k,c)=>[c.name,kf(c.followers)&&kf(c.followers)+' followers',c.guests&&(/[a-z]/i.test(String(c.guests))?String(c.guests):(c.guests+' guests')),c.party&&pLabel(k,c.party),pd(c.date)&&fD(c.date)+(fT(c.time)?' '+fT(c.time):'')].filter(Boolean).map(esc).join(' · ');
 function fill(t,k,c){const m={name:c?.name?c.name.trim().split(' ')[0]:null,date:c?fL(c.date):null,time:c&&fT(c.time)||null,code:c?.code||null,party:c?.party?pLabel(k,c.party).toLowerCase():null,handle:c?.h||null,'form link':k?.links?.form||null,'drafts link':k?.links?.drafts||null};
   for(const f of k?.facts||[])if(f.v)m[f.label.toLowerCase()]=f.v;
   return String(t||'').replace(/\{([^{}\n]{1,60})\}/g,(a,x)=>m[x.trim().toLowerCase()]??a)}
