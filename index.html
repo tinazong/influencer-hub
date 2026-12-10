@@ -70,7 +70,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .camps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .camp{text-align:left;display:block;text-decoration:none;width:100%;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--flame);border-radius:12px;padding:16px;cursor:pointer;font:inherit;color:inherit}
 .camp:hover{border-color:var(--flame)}.camp.done{border-top-color:var(--line);opacity:.75}
-.camp small{display:block;color:var(--mute);font-size:13px}.camp .campname{color:var(--ink);font-weight:600;font-size:14px;margin-top:-4px}.camp h3{margin:4px 0 8px}
+.iglink{font-size:12px;color:var(--mute);text-decoration:none;border-bottom:1px dotted currentColor;margin-left:4px;white-space:nowrap}.camp small{display:block;color:var(--mute);font-size:13px}.camp .campname{color:var(--ink);font-weight:600;font-size:14px;margin-top:-4px}.camp h3{margin:4px 0 8px}
 .meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 6px}.meter i{display:block;height:100%;background:var(--flame)}.meter.alt i{background:var(--sage,#7d9a86)}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .board{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity}
@@ -300,7 +300,7 @@ function warns(cid,c){const k=C(cid),w=[];
   if(k?.cap>0&&['booked','proposed'].includes(c.stage)&&weekCount(cid,c.date,c.id)>=k.cap)w.push(`That week already has ${k.cap} approved booking${k.cap>1?'s':''}.`);
   const pdays=k?.postDays||7;if(['picked','draft'].includes(c.stage)&&pd(c.date)&&(today()-pd(c.date))/864e5>pdays)w.push(`Post is overdue (over ${pdays} days since the visit).`);
   return w}
-const meta=(k,c)=>[c.name,kf(c.followers)&&kf(c.followers)+' followers',c.party&&pLabel(k,c.party),pd(c.date)&&fD(c.date)+(fT(c.time)?' '+fT(c.time):'')].filter(Boolean).map(esc).join(' · ');
+const meta=(k,c)=>[c.name,kf(c.followers)&&kf(c.followers)+' followers',c.guests&&(c.guests+' guests'),c.party&&pLabel(k,c.party),pd(c.date)&&fD(c.date)+(fT(c.time)?' '+fT(c.time):'')].filter(Boolean).map(esc).join(' · ');
 function fill(t,k,c){const m={name:c?.name?c.name.trim().split(' ')[0]:null,date:c?fL(c.date):null,time:c&&fT(c.time)||null,code:c?.code||null,party:c?.party?pLabel(k,c.party).toLowerCase():null,handle:c?.h||null,'form link':k?.links?.form||null,'drafts link':k?.links?.drafts||null};
   for(const f of k?.facts||[])if(f.v)m[f.label.toLowerCase()]=f.v;
   return String(t||'').replace(/\{([^{}\n]{1,60})\}/g,(a,x)=>m[x.trim().toLowerCase()]??a)}
@@ -364,7 +364,7 @@ function renderTop(){const k=C();if(!k)return;const l=CR();
     return `<div class="wk ${over?'over':''}"><span class="d">Week of ${esc(fD(x).replace(/^\w+,? /,''))}</span><span class="chips">${r.map(c=>`<button class="chip ${LOCK.includes(c.stage)?'lk':''}" data-open="${esc(c.id)}" title="${esc(SL[c.stage])}">${esc(c.h)} ${esc(pd(c.date).getDate())}</button>`).join('')}</span><span class="n">${n}${cap?'/'+cap:''}${req>n?`<br><small style="font-weight:400">+${req-n} asked</small>`:''}</span></div>`}).join('')
     :'<p class="lab">No dated bookings yet.</p>'}
 /* ---------- campaign: to do ---------- */
-function rows(list,btn,empty){return list.length?list.map(c=>`<div class="row"><div class="m"><b>${esc(c.h)}</b><div>${meta(C(),c)}</div>${warns(S.cur,c).map(x=>`<div class="warn">${esc(x)}</div>`).join('')}</div>${btn(c)}</div>`).join(''):`<p class="empty">${esc(empty)}</p>`}
+function rows(list,btn,empty){return list.length?list.map(c=>`<div class="row"><div class="m"><b>${esc(c.h)}</b> <a class="iglink" href="https://instagram.com/${esc(String(c.id||c.h).replace(/^@/,''))}" target="_blank" rel="noopener" title="Open their Instagram">IG ↗</a><div>${meta(C(),c)}</div>${warns(S.cur,c).map(x=>`<div class="warn">${esc(x)}</div>`).join('')}</div>${btn(c)}</div>`).join(''):`<p class="empty">${esc(empty)}</p>`}
 const st=s=>CR().filter(c=>c.stage===s).sort((a,b)=>(a.date||'z').localeCompare(b.date||'z'));
 function renderToday(){const k=C();if(!k)return;
   const fl=[].concat(k.flags||[]);$('#flagBox').hidden=!fl.length;var _fb=document.querySelector('#flagBox summary b');if(_fb)_fb.textContent='Red flags ('+fl.length+')';$('#tFlags').innerHTML=fl.map(f=>`<div class="row"><div class="m"><b>${esc(f.text||'')}</b>${f.at?`<div>Raised ${esc(ago(f.at))}</div>`:''}</div><span class="stg">${f.level==='amber'?'Amber':'Red'}</span></div>`).join('');
