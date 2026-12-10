@@ -237,7 +237,15 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
      _ph3.innerHTML+=`<p class="stg">${_sf?'Invites for this campaign are sent from <b>@'+esc(_sf)+'</b>':'<b>No sending account set</b> — add sendFrom before any invites go out'}</p>`;
      _ph3.innerHTML+=`<div class="acts" style="margin:10px 0 2px">${
         k.sendRequest&&k.sendRequest.at
-          ? '<b class="stg">Sending now — '+esc(String(k.sendRequest.limit||_ready))+' invites queued</b>'
+          ? (function(){
+              const mins=Math.floor((Date.now()-k.sendRequest.at)/60000);
+              const stale=mins>10;
+              const n=esc(String(k.sendRequest.limit||_ready));
+              if(!stale) return '<b class="stg">Sending now — '+n+' invites queued · '+mins+' min</b>';
+              return '<b class="stg" style="color:#b3261e">Queued '+mins+' min ago — nothing has sent it</b>'
+                   + '<button class="pri" data-act="sendnow">Send again</button>'
+                   + '<button data-act="cancelsend">Cancel the queue</button>';
+            })()
           : (_ready? '<button class="pri" data-act="sendnow" data-n="'+_ready+'">Send '+_ready+' invites now</button>' : '<span class="stg">Nothing ready to send</span>')
      }</div>`;
    }
@@ -494,7 +502,7 @@ async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='n
   if(a==='exitview'){S.me=S.realMe;S.owner=true;S.viewAs=null;applyAccess();render();return}
   cid=cid||S.cur;const k=C(cid),c=id&&byId(cid,id);
   if(a==='close'){S.open=null;drawer();return}
-  if(a==='postthis'){if(!c)return;const u=(c.postSuggestion&&c.postSuggestion.url)||'';if(!u){toast('No suggested link yet.');return}if(await save(cid,id,{stage:'posted',post:u,postedAt:Date.now()},c.h+' posted: '+u))toast(c.h+': marked posted');return}if(a==='postpaste'){if(!c)return;const u=(prompt('Paste the post link')||'').trim();if(!u)return;if(!/^https:\/\//.test(u)){toast('That needs to be a full https link.');return}if(await save(cid,id,{stage:'posted',post:u,postedAt:Date.now()},c.h+' posted: '+u))toast(c.h+': marked posted');return}if(a==='reopen'){if(!c)return;if(await save(cid,id,{stage:'proposed',reopenedAt:Date.now()},c.h+' reopened — confirmation withdrawn'))toast(c.h+': reopened, back With the client');return}if(a==='sendnow'){const n=CR().filter(x=>['to_invite','shortlist'].includes(x.stage)).length;if(!n){toast('Nothing to send.');return}try{await db.doc('campaigns/'+cid).update({sendRequest:{at:Date.now(),by:S.me||'',limit:n}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`queued ${n} invites to send`,by:S.me||'',at:Date.now()});toast('Queued '+n+' invites — the runner will send them.');}catch(e){toast('Could not queue the send.')}return}if(a==='addsheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');copy(row);if(await save(cid,id,{stage:'proposed'},c.h+' \u2192 sent to client'))toast(c.h+': added to the sheet, now with the client');return}if(a==='confirmbk'){if(!c)return;if(await save(cid,id,{stage:'confirmed',confirmedAt:Date.now()},c.h+' \u2192 confirmed by client'))toast(c.h+': confirmed');return}if(a==='needschange'){if(!c)return;if(await save(cid,id,{needsChange:true,needsChangeAt:Date.now()},c.h+' needs changes'))toast(c.h+': marked needs changes');return}if(a==='copysheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');return copy(row)}if(a==='copyform')return copy(fill(k.tpl?.form,k,c));
+  if(a==='postthis'){if(!c)return;const u=(c.postSuggestion&&c.postSuggestion.url)||'';if(!u){toast('No suggested link yet.');return}if(await save(cid,id,{stage:'posted',post:u,postedAt:Date.now()},c.h+' posted: '+u))toast(c.h+': marked posted');return}if(a==='postpaste'){if(!c)return;const u=(prompt('Paste the post link')||'').trim();if(!u)return;if(!/^https:\/\//.test(u)){toast('That needs to be a full https link.');return}if(await save(cid,id,{stage:'posted',post:u,postedAt:Date.now()},c.h+' posted: '+u))toast(c.h+': marked posted');return}if(a==='reopen'){if(!c)return;if(await save(cid,id,{stage:'proposed',reopenedAt:Date.now()},c.h+' reopened — confirmation withdrawn'))toast(c.h+': reopened, back With the client');return}if(a==='cancelsend'){try{await db.doc('campaigns/'+cid).update({sendRequest:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'cancelled a queued send that nothing had picked up',by:S.me||'',at:Date.now()});toast('Queue cleared.');}catch(e){toast('Could not clear it.')}return}if(a==='sendnow'){const n=CR().filter(x=>['to_invite','shortlist'].includes(x.stage)).length;if(!n){toast('Nothing to send.');return}try{await db.doc('campaigns/'+cid).update({sendRequest:{at:Date.now(),by:S.me||'',limit:n}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`queued ${n} invites to send`,by:S.me||'',at:Date.now()});toast('Queued '+n+' invites — the runner will send them.');}catch(e){toast('Could not queue the send.')}return}if(a==='addsheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');copy(row);if(await save(cid,id,{stage:'proposed'},c.h+' \u2192 sent to client'))toast(c.h+': added to the sheet, now with the client');return}if(a==='confirmbk'){if(!c)return;if(await save(cid,id,{stage:'confirmed',confirmedAt:Date.now()},c.h+' \u2192 confirmed by client'))toast(c.h+': confirmed');return}if(a==='needschange'){if(!c)return;if(await save(cid,id,{needsChange:true,needsChangeAt:Date.now()},c.h+' needs changes'))toast(c.h+': marked needs changes');return}if(a==='copysheet'){if(!c)return;const row=[c.id,(c.h||''),[(c.date||''),(c.time||'')].filter(Boolean).join(' '),(c.guests||c.people||''),((k.deliverables||[]).join('; ')),(SL[c.stage]||c.stage||''),(c.post||'')].join('\t');return copy(row)}if(a==='copyform')return copy(fill(k.tpl?.form,k,c));
   if(a==='copyconf')return copy(fill(k.tpl?.confirm,k,c));   if(a==='copyinv')return copy(fill(k.tpl?.invite,k,c));
   if(a==='takeover'){if(!db)return;try{await db.doc('campaigns/'+cid).update({runBy:S.me||''});toast("You're now running this campaign.")}catch{toast('Could not save.')}return}
   if(a==='status'){if(!db)return;const done=k.status!=='done';try{await db.doc('campaigns/'+cid).update({status:done?'done':'active'});toast(done?'Campaign marked finished.':'Campaign reopened.')}catch{toast('Could not save.')}return}
@@ -802,6 +810,18 @@ function renderStep5(){
     <div class="box"><h3>Posted (${done.length})</h3>
       <p class="hint">Link collected. These count towards the posted bar.</p>
       <div id="s5Done">${done.length?done.map(c=>row(c,0)).join(''):'<p class="stg">Nothing posted yet.</p>'}</div></div>`;
+}
+function renderWorker(){
+  const el=document.getElementById('runnerBox'); if(!el) return;
+  const w=S.worker||{}, at=w.at||0, mins=at?Math.floor((Date.now()-at)/60000):null;
+  const queued=Object.values(S.camps||{}).filter(k=>k.sendRequest&&k.sendRequest.at&&(Date.now()-k.sendRequest.at)>10*60000).length;
+  if(!at){ el.style.display='block'; el.className='box'; el.innerHTML='<h3 style="color:#b3261e">Nothing is sending</h3><p class="hint">The sender has never checked in from Tina\'s Mac. Pressing Send will queue invites, but nothing will go out until <b>python3 worker/runner.py</b> is running.</p>'; return; }
+  const stale = mins>15;
+  el.style.display='block'; el.className='box';
+  el.innerHTML = `<h3 style="color:${stale?'#b3261e':'#2e7d32'}">${stale?'Sender is offline':'Sender is running'}</h3>
+    <p class="hint">Last check-in ${mins<1?'just now':mins+' min ago'}${w.host?' · '+esc(w.host):''}.${
+      stale? ' Nothing will send or acknowledge until it is back. Start it with <b>python3 worker/runner.py</b>.':'' }${
+      queued? ' <b>'+queued+' campaign'+(queued>1?'s have':' has')+' a send queued for over 10 minutes.</b>':'' }</p>`;
 }
 async function names(){if(!user?.profiles)return;const ids=[...new Set([...S.log.map(l=>l.by),...Object.values(S.all).map(k=>k.runBy),...Object.keys(S.people)].filter(Boolean))].filter(i=>!(i in S.names));if(!ids.length)return;
   for(const i of ids)S.names[i]='';try{const ps=await user.profiles(ids);for(const i of ids)S.names[i]=ps?.[i]?.name||''}catch{}render()}
