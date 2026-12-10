@@ -754,6 +754,7 @@ function nextOf(id){
   if(s.replied) return {who:nm(k.runBy), what:'send the form link to '+s.replied+' creator'+(s.replied>1?'s':'')};
   if(s.prop) return {who:nm(k.lead), what:"get the client's answer on "+s.prop};
   if(!s.total) return {who:nm(k.runBy), what:'send the invites'};
+  if(s.short && s.conf < s.need) return {who:'Tina', what:'approve '+s.short+' to invite'};
   const need=s.need||0;
   if(need && s.conf<need) return {who:nm(k.runBy), what:'chase '+(need-s.conf)+' more confirmed'};
   if(need && s.posted<need) return {who:nm(k.runBy), what:'collect the post links'};
