@@ -360,8 +360,8 @@ const st=s=>CR().filter(c=>c.stage===s).sort((a,b)=>(a.date||'z').localeCompare(
 function renderToday(){const k=C();if(!k)return;
   const fl=[].concat(k.flags||[]);$('#flagBox').hidden=!fl.length;var _fb=document.querySelector('#flagBox summary b');if(_fb)_fb.textContent='Red flags ('+fl.length+')';$('#tFlags').innerHTML=fl.map(f=>`<div class="row"><div class="m"><b>${esc(f.text||'')}</b>${f.at?`<div>Raised ${esc(ago(f.at))}</div>`:''}</div><span class="stg">${f.level==='amber'?'Amber':'Red'}</span></div>`).join('');
   const open=c=>`<button data-open="${esc(c.id)}">Open</button>`,I=c=>`data-id="${esc(c.id)}"`;
-  const shl=st('shortlist');$('#tShortAll').innerHTML=S.owner&&shl.length>1?`<div class="acts" style="margin-bottom:8px"><button class="okb" data-act="okall">Approve all ${shl.length}${S.okAll?': click again to confirm':''}</button></div>`:'';
-  $('#tShort').innerHTML=rows(shl,c=>S.owner?`<button class="okb" data-act="mv" data-to="to_invite" ${I(c)}>Approve</button><button data-act="mv" data-to="out" ${I(c)}>No</button>${open(c)}`:`<span class="stg">Waiting for Tina</span>${open(c)}`,(k.inviteReq&&['open','working','with_codex'].includes(k.inviteReq.status))?'The shortlist is being built. It appears here within about an hour (8am–10pm).':'No one shortlisted.');
+  const shl=st('shortlist');$('#tShortAll').innerHTML=S.write&&shl.length>1?`<div class="acts" style="margin-bottom:8px"><button class="okb" data-act="okall">Approve all ${shl.length}${S.okAll?': click again to confirm':''}</button></div>`:'';
+  $('#tShort').innerHTML=rows(shl,c=>S.write?`<button class="okb" data-act="mv" data-to="to_invite" ${I(c)}>Approve</button><button data-act="mv" data-to="out" ${I(c)}>No</button>${open(c)}`:`<span class="stg">Not approved</span>${open(c)}`,(k.inviteReq&&['open','working','with_codex'].includes(k.inviteReq.status))?'The shortlist is being built. It appears here within about an hour (8am–10pm).':'No one shortlisted.');
   $('#tToInv').innerHTML=rows(st('invited'),c=>'',"No invitations sent yet.");
   $('#tTina').innerHTML=rows(st('proposed'),c=>`<button class="okb" data-act="confirmbk" data-id="${esc(c.id)}">Confirmed</button><button data-act="mv" data-to="out" ${I(c)}>Rejected</button><button data-act="needschange" data-id="${esc(c.id)}">Needs changes</button><button data-act="mv" data-to="booked" ${I(c)}>Move back</button>`,'Nothing with the client.');
   $('#tConf').innerHTML=rows(st('confirmed'),c=>`<button type="button" data-act="copysheet" data-id="${esc(c.id)}">Copy for sheet</button><button class="pri" data-act="copyconf" ${I(c)}>Copy confirmation</button>`,'Nothing confirmed yet.');
@@ -421,7 +421,7 @@ function drawer(){const o=S.open,c=o&&byId(o.cid,o.id),d=$('#dr');if(!c){d.class
   let a='';
   if(c.stage==='replied')a=`<button class="pri" data-act="copyform" ${I}>Copy form link</button><button data-act="mv" data-to="form_sent" ${I}>Mark form sent</button>`;
   if(['booked','form_sent'].includes(c.stage))a=`<button class="pri" data-act="propose" ${I} ${blocked(k,c.id)?'disabled':''}>Send to Tina for approval</button>`;
-  if(c.stage==='proposed')a=S.owner?`<button class="okb" data-act="approve" ${I}>Approve</button><button data-act="sendback" ${I}>Send back with note</button>`:'<span class="stg">Waiting for Tina</span>';
+  if(c.stage==='proposed')a=S.owner?`<button class="okb" data-act="approve" ${I}>Approve</button><button data-act="sendback" ${I}>Send back with note</button>`:'<span class="stg">Not approved</span>';
   if(c.stage==='approved')a=`<button class="pri" data-act="copyconf" ${I}>Copy confirmation</button><button data-act="mv" data-to="confirmed" ${I}>Mark confirmed (sent)</button>`;
   if(c.stage==='confirmed')a=`<button class="pri" data-act="mv" data-to="picked" ${I}>Mark visited / picked up</button>`;
   if(c.stage==='picked')a=`<button class="pri" data-act="mv" data-to="draft" ${I}>Draft received</button>`;
