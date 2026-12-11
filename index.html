@@ -849,8 +849,8 @@ function sheetRow(c){
   const timeStr=ok?d.toLocaleTimeString('en-AU',{timeZone:'Australia/Sydney',hour:'numeric',minute:'2-digit',hour12:true}).replace('\u202f',' ').replace('\u00a0',' ')
                   :(fT(c.time)||'');
   const handle=String(c.id||'').replace(/^@/,'');
-  // the block starts at column B and has no Platform column — every row is Instagram
-  return [handle, c.name||'', kf(c.followers), handle?'https://instagram.com/'+handle:'',
+  // matches the row Tina pasted by hand: INSTAGRAM first, then the details
+  return ['INSTAGRAM', handle, c.name||'', kf(c.followers), handle?'https://instagram.com/'+handle:'',
           dateStr, timeStr, sheetStatus(c), c.tk||c.tiktok||''];
 }
 function renderStep4(){
