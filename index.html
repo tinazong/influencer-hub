@@ -832,6 +832,13 @@ function renderWorker(){
       stale? ' Nothing will send or acknowledge until it is back. Start it with <b>python3 worker/runner.py</b>.':'' }${
       queued? ' <b>'+queued+' campaign'+(queued>1?'s have':' has')+' a send queued for over 10 minutes.</b>':'' }</p>`;
 }
+function sheetStatus(c){
+  // match the client sheet's own dropdown vocabulary, not our internal stage names
+  const st=c.stage||'';
+  if(st==='confirmed'||st==='picked'||st==='draft'||st==='posted') return 'confirmed';
+  if(st==='out') return 'cancelled';
+  return 'to be confirmed';
+}
 function sheetRow(c){
   // Match the client sheet's columns: Platform | Account | Name | Followers | Profile | Visit date | Time | Status | TikTok
   const raw=c.date||'';
@@ -844,7 +851,7 @@ function sheetRow(c){
   const handle=String(c.id||'').replace(/^@/,'');
   // the block starts at column B and has no Platform column — every row is Instagram
   return [handle, c.name||'', kf(c.followers), handle?'https://instagram.com/'+handle:'',
-          dateStr, timeStr, (SL[c.stage]||c.stage||''), c.tk||c.tiktok||''];
+          dateStr, timeStr, sheetStatus(c), c.tk||c.tiktok||''];
 }
 function renderStep4(){
   const host=document.getElementById('v-s4'); if(!host) return;
