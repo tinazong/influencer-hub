@@ -490,7 +490,7 @@ function render(){const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.dis
   if(v==='home'){$('#v-home').classList.add('on');renderHome()}
   if(v==='new')$('#v-new').classList.add('on');if(v==='team'){$('#v-team').classList.add('on');renderTeam()}$('#teamLink').hidden=!(S.owner||S.viewAs)||!!S.viewAs;
   if(v==='camp'){$('#v-'+S.tab).classList.add('on');for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===S.tab);
-    renderTop();renderToday();renderSignoff();renderBoard();renderMsgs();renderSetup();renderPages();renderStep5()}
+    renderTop();renderToday();renderSignoff();renderBoard();renderMsgs();renderSetup();renderPages();renderStep4();renderStep5()}
   if(v!=='camp')$('#stepBar').hidden=true;else renderSteps();
   drawer()}
 function openCamp(cid){S.tab=null;if(logUn){logUn();logUn=null}if(chUn){chUn();chUn=null}S.cur=cid;S.log=[];S.ch=[];S.q='';$('#q').value='';S.open=null;
@@ -845,6 +845,35 @@ function sheetRow(c){
   // the block starts at column B and has no Platform column — every row is Instagram
   return [handle, c.name||'', kf(c.followers), handle?'https://instagram.com/'+handle:'',
           dateStr, timeStr, (SL[c.stage]||c.stage||''), c.tk||c.tiktok||''];
+}
+function renderStep4(){
+  const host=document.getElementById('v-s4'); if(!host) return;
+  const k=C(); if(!k) return;
+  const cr=CR(), links=k.links||{};
+  const answers=cr.filter(c=>c.form||c.stage==='booked').sort((a,b)=>String(b.submittedAt||'').localeCompare(String(a.submittedAt||'')));
+  const days=ms=>Math.max(0,Math.floor((Date.now()-ms)/86400000));
+  const row=c=>{
+    const d=c.date?new Date(c.date):null, ok=d&&!isNaN(d.getTime());
+    const when=ok?d.toLocaleString('en-AU',{timeZone:'Australia/Sydney',day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'}):(c.date||'no date');
+    const age=c.submittedAt?days(new Date(c.submittedAt).getTime()):null;
+    return `<div class="row"><div class="m">
+      <b>${esc(c.h||c.id)}</b> <a class="iglink" href="https://instagram.com/${esc(String(c.id).replace(/^@/,''))}" target="_blank" rel="noopener">IG ↗</a>
+      <div>${esc(c.name||'')}${c.followers?' · '+esc(kf(c.followers))+' followers':''}${c.guests?' · '+esc(String(c.guests)):''}</div>
+      <div class="stg">${esc(when)}${age!==null?' · submitted '+age+' day'+(age===1?'':'s')+' ago':''}${c.resubmitted?' · <b>submitted again</b>':''}</div>
+    </div></div>`;
+  };
+  host.innerHTML = `
+    <div class="pagehead"><h2>Step 4: Bookings</h2>
+      <p>Form answers land here. Put them in the client sheet yourself, and mark progress there.</p></div>
+    <div class="box"><h3>Client sheet</h3>
+      <p class="hint">This is the sheet the client reads. Add each creator to it, and change their status there.</p>
+      ${links.client?`<p><a href="${esc(links.client)}" target="_blank" rel="noopener">Open the client sheet ↗</a></p>`:'<p class="stg">No client sheet linked for this campaign yet.</p>'}
+      <p class="stg">${links.form?`<a href="${esc(links.form)}" target="_blank" rel="noopener">Sign-up form ↗</a>`:''}${links.tracker?` · <a href="${esc(links.tracker)}" target="_blank" rel="noopener">Where the answers land ↗</a>`:''}</p>
+    </div>
+    <div class="box"><h3>Form answers (${answers.length})</h3>
+      <p class="hint">Everyone who sent a form, however they were invited. Newest first.</p>
+      <div>${answers.length?answers.map(row).join(''):'<p class="empty">No form answers yet.</p>'}</div>
+    </div>`;
 }
 async function names(){if(!user?.profiles)return;const ids=[...new Set([...S.log.map(l=>l.by),...Object.values(S.all).map(k=>k.runBy),...Object.keys(S.people)].filter(Boolean))].filter(i=>!(i in S.names));if(!ids.length)return;
   for(const i of ids)S.names[i]='';try{const ps=await user.profiles(ids);for(const i of ids)S.names[i]=ps?.[i]?.name||''}catch{}render()}
