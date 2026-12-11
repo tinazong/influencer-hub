@@ -776,7 +776,7 @@ function nextOf(id){
   if(ks!=='live') return {who:'Tina', what:'publish the kit, then it goes to '+nm(k.lead)+' to sign'};
   if(!k.factsOK) return {who:nm(k.lead), what:'sign off the brief facts'};
   if(!k.tplOK) return {who:nm(k.lead), what:'sign off the messages'};
-  if(s.booked) return {who:nm(k.runBy), what:'add '+s.booked+' form answer'+(s.booked>1?'s':'')+' to the client sheet'};
+  if(s.booked) return {who:nm(k.runBy), what:'put '+s.booked+' form answer'+(s.booked>1?'s':'')+' in the client sheet'};
   if(s.replied) return {who:nm(k.runBy), what:'send the form link to '+s.replied+' creator'+(s.replied>1?'s':'')};
   if(s.prop) return {who:nm(k.lead), what:"get the client's answer on "+s.prop};
   if(!s.total) return {who:nm(k.runBy), what:'send the invites'};
