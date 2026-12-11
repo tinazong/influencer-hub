@@ -843,7 +843,8 @@ function sheetRow(c){
   const timeStr=ok?d.toLocaleTimeString('en-AU',{timeZone:'Australia/Sydney',hour:'numeric',minute:'2-digit',hour12:true}).replace('\u202f',' ').replace('\u00a0',' ')
                   :(fT(c.time)||'');
   const handle=String(c.id||'').replace(/^@/,'');
-  return ['Instagram', handle, c.name||'', kf(c.followers), handle?'https://instagram.com/'+handle:'',
+  // the block starts at column B and has no Platform column — every row is Instagram
+  return [handle, c.name||'', kf(c.followers), handle?'https://instagram.com/'+handle:'',
           dateStr, timeStr, (SL[c.stage]||c.stage||''), c.tk||c.tiktok||''];
 }
 async function names(){if(!user?.profiles)return;const ids=[...new Set([...S.log.map(l=>l.by),...Object.values(S.all).map(k=>k.runBy),...Object.keys(S.people)].filter(Boolean))].filter(i=>!(i in S.names));if(!ids.length)return;
