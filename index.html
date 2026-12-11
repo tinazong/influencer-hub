@@ -206,7 +206,7 @@ a{color:var(--flame)}
 <script src="adapter.js?v=0596e20ffb"></script>
 <script>
 {
-const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],['invited','Invited'],['replied','Said yes'],['form_sent','Form link sent'],['booked','Form in: check'],['proposed','With Tina'],['approved','Approved: confirm'],['confirmed','Confirmed'],['picked','Visited / picked up'],['draft','Draft in'],['posted','Posted'],['out','Not going ahead']];
+const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],['invited','Invited'],['replied','Said yes'],['form_sent','Form link sent'],['booked','Form in'],['proposed','With the client'],['confirmed','Confirmed'],['confirmed','Confirmed'],['picked','Visited / picked up'],['draft','Draft in'],['posted','Posted'],['out','Not going ahead']];
 const KITS={requested:'requested, waiting for someone to build it',building:'being built',waiting_tina:'waiting for Tina',ready:'ready, waiting for Tina to publish',live:'live',update_requested:'change requested, waiting for someone to update it'};
 const SL=Object.fromEntries(STAGES),ORDER=STAGES.map(s=>s[0]);
 const STEPS=[['Brief','Client lead','Fill in and submit the brief, including every fact the messages need.'],
@@ -840,7 +840,7 @@ function sheetRow(c){
   const ok=d&&!isNaN(d.getTime());
   const dateStr=ok?d.toLocaleDateString('en-AU',{timeZone:'Australia/Sydney',day:'2-digit',month:'2-digit'})
                   :(raw?fD(raw):'');
-  const timeStr=ok?d.toLocaleTimeString('en-AU',{timeZone:'Australia/Sydney',hour:'numeric',minute:'2-digit'})
+  const timeStr=ok?d.toLocaleTimeString('en-AU',{timeZone:'Australia/Sydney',hour:'numeric',minute:'2-digit',hour12:true}).replace('\u202f',' ').replace('\u00a0',' ')
                   :(fT(c.time)||'');
   const handle=String(c.id||'').replace(/^@/,'');
   return ['Instagram', handle, c.name||'', kf(c.followers), handle?'https://instagram.com/'+handle:'',
