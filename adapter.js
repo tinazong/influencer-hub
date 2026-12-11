@@ -114,6 +114,17 @@
       var text = await res.text().catch(function () {
         return '';
       });
+      // A dead session must ask the user to sign in again, never render as "no data".
+      if (res.status === 401 || res.status === 403) {
+        writeSession(null);
+        session = null;
+        try {
+          if (!document.getElementById('hubLogin')) {
+            document.body.insertAdjacentHTML('afterbegin',
+              '<div id="hubExpired" style="position:fixed;left:0;right:0;top:0;z-index:99999;background:#b3261e;color:#fff;padding:10px 16px;font:600 14px Inter,system-ui,sans-serif;text-align:center">Your session expired — <a href="" style="color:#fff;text-decoration:underline">sign in again</a></div>');
+          }
+        } catch (e) {}
+      }
       throw new Error('Database error ' + res.status + ': ' + text.slice(0, 240));
     }
     var out = await res.text();
