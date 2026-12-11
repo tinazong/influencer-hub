@@ -250,6 +250,11 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
           : (_ready? '<button class="pri" data-act="sendnow" data-n="'+_ready+'">Send '+_ready+' invites now</button>' : '<span class="stg">Nothing ready to send</span>')
      }</div>`;
    }
+   const _ph4=document.getElementById('ph4');
+   if(_ph4){
+     const _f=(k.links||{}).form||'', _t=(k.links||{}).tracker||'';
+     _ph4.innerHTML += `<p class="stg">${_f?'<a href="'+esc(_f)+'" target="_blank" rel="noopener">Open the sign-up form ↗</a>':'<b>No form link</b>'}${_t?' · <a href="'+esc(_t)+'" target="_blank" rel="noopener">Where the answers land ↗</a>':''}</p>`;
+   }
    $('#s1Meta').textContent=`Submitted by ${k.by?who(k.by):'—'} · Client lead: ${leadOf(k)?who(leadOf(k)):'not set'}`;$('#s1Brief').textContent=k.brief||'No brief text saved.';
   const ks=k.kit||{},L=k.links||{},openMust=(k.review||[]).filter(function(x){return x&&x.level==='must'&&x.status!=='done'&&x.status!=='skipped'}).length,lk=(u,t)=>/^https:\/\//.test(u||'')?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
   $('#s2Kit').innerHTML=`<p><span class="stg">${esc(KITS[ks.status]||'Not requested')}</span></p><div class="acts">${[lk(L.form,'Open sign-up form'),lk(L.tracker,'Open influencer sheet'),lk(L.brief,'Open brief doc'),lk(L.drafts,'Open drafts folder')].filter(Boolean).join('')||'<span class="hint">No links yet.</span>'}</div><p class="hint">Something wrong in the brief or messages? Use <a data-step="1" style="cursor:pointer;text-decoration:underline">Request a change</a> on the Brief page.</p>`;
