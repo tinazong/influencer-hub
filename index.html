@@ -836,6 +836,7 @@ async function names(){if(!user?.profiles)return;const ids=[...new Set([...S.log
   $('#whoTxt').textContent=S.owner?'Viewing as Tina (approver)':S.write?'Viewing as team':'View only';
   const timer=setTimeout(()=>setLive(false,"Can't reach the live data yet"),10000);
   db.collection('clients').onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());S.clients=c;clientOpts()},()=>{});
+  db.doc('settings/worker').onSnapshot(d=>{S.worker=(d&&d.exists!==false&&d.data&&d.data())||{};renderWorker()},()=>{});
   db.doc('settings/access').onSnapshot(d=>{S.acc=(d&&d.exists!==false&&d.data&&d.data())||{};applyAccess();render()},()=>{});
   if(S.me)db.doc('people/'+S.me).set({seen:Date.now()}).catch(()=>{});
   if(S.owner)db.collection('people').onSnapshot(x=>{const p={};x.docs.forEach(d=>p[d.id]=d.data());S.people=p;names();render()},()=>{});
