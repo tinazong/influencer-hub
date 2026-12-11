@@ -253,7 +253,8 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
    const _ph4=document.getElementById('ph4');
    if(_ph4){
      const _f=(k.links||{}).form||'', _t=(k.links||{}).tracker||'';
-     _ph4.innerHTML += `<p class="stg">${_f?'<a href="'+esc(_f)+'" target="_blank" rel="noopener">Open the sign-up form ↗</a>':'<b>No form link</b>'}${_t?' · <a href="'+esc(_t)+'" target="_blank" rel="noopener">Where the answers land ↗</a>':''}</p>`;
+     const _c=(k.links||{}).client||'';
+     _ph4.innerHTML += `<p class="stg">${_f?'<a href="'+esc(_f)+'" target="_blank" rel="noopener">Sign-up form ↗</a>':'<b>No form link</b>'}${_t?' · <a href="'+esc(_t)+'" target="_blank" rel="noopener">Answers sheet ↗</a>':''}${_c?' · <a href="'+esc(_c)+'" target="_blank" rel="noopener">Client sheet ↗</a>':' · <b>No client sheet linked</b>'}</p>`;
    }
    $('#s1Meta').textContent=`Submitted by ${k.by?who(k.by):'—'} · Client lead: ${leadOf(k)?who(leadOf(k)):'not set'}`;$('#s1Brief').textContent=k.brief||'No brief text saved.';
   const ks=k.kit||{},L=k.links||{},openMust=(k.review||[]).filter(function(x){return x&&x.level==='must'&&x.status!=='done'&&x.status!=='skipped'}).length,lk=(u,t)=>/^https:\/\//.test(u||'')?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
