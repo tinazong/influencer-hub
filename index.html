@@ -252,6 +252,11 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
    }
    const _need=(function(){try{const cr=CR();return cr.filter(c=>c.stage==='booked'||(c.stage==='proposed'&&!c.pastedAt)).length}catch(e){return 0}})();
    const _ph4b=document.getElementById('ph4');
+   const _ph2=document.getElementById('ph2');
+   if(_ph2){
+     const L=k.links||{}, ok=v=>v?'<b style="color:#2e7d32">set ✓</b>':'<b style="color:#b3261e">missing</b>';
+     _ph2.innerHTML += `<p class="stg">Setup: sign-up form ${ok(L.form)} · responses sheet ${ok(L.tracker)} · client sheet ${ok(L.client)} · sending account ${ok(k.sendFrom&&k.sendFrom.handle)}</p>`;
+   }
    const _ph4=document.getElementById('ph4');
    if(_ph4){
      const _f=(k.links||{}).form||'', _t=(k.links||{}).tracker||'';
