@@ -252,6 +252,17 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
    }
    const _need=(function(){try{const cr=CR();return cr.filter(c=>c.stage==='booked'||(c.stage==='proposed'&&!c.pastedAt)).length}catch(e){return 0}})();
    const _ph4b=document.getElementById('ph4');
+   const _ph3j=document.getElementById('ph3');
+   if(_ph3j){
+     const js=(S.jobs||[]).filter(j=>j.campaign_id===k.id).sort((a,b)=>(b.id||0)-(a.id||0));
+     const j=js[0];
+     if(j){
+       const seen=j.claimed_at?Math.floor((Date.now()-new Date(j.claimed_at).getTime())/60000):null;
+       const label=j.status==='queued'?'waiting to start':j.status==='claimed'?('running'+(seen!==null?' — '+seen+' min':'')+(j.attempts>1?' (attempt '+j.attempts+')':'')):j.status==='done'?'done':(j.status==='error'||j.status==='failed')?'failed':'stopped';
+       const note=j.status==='done'?(j.result&&j.result.added?(' — '+j.result.added+' added'):''):(j.error?(' — '+String(j.error).slice(0,80)):'');
+       _ph3j.innerHTML += `<p class="stg">Sourcing ${esc(j.kind||'job')}: <b>${esc(label)}</b>${esc(note)}</p>`;
+     }
+   }
    const _ph2=document.getElementById('ph2');
    if(_ph2){
      const L=k.links||{}, ok=v=>v?'<b style="color:#2e7d32">set ✓</b>':'<b style="color:#b3261e">missing</b>';
