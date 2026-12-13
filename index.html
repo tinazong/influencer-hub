@@ -269,6 +269,7 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
        if(sentN) l+='Invites sent so far: <b>'+sentN+'</b>. ';
        if(bad.length) l+='<b style="color:#b3261e">'+bad.length+' failed</b>: '+bad.slice(0,3).map(c=>esc(c.h)+' ('+esc(String(c.sentError).slice(0,40))+')').join(', ')+'.';
        if(l) _ph3j.innerHTML += `<p class="stg">${l}</p>`;
+       if(S.miOpen) _ph3j.innerHTML += `<div class="acts"><input id="miWhy2" placeholder="Why? e.g. low replies, need more office parties" style="max-width:340px"><button class="pri" data-act="morereq">Ask for more creators</button></div>`;
      }
    }
    const _ph2=document.getElementById('ph2');
@@ -559,7 +560,18 @@ async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='n
   if(a==='mkmgr'){if(!db||!k)return;try{await db.doc('campaigns/'+cid).update({manager:S.me||'',kitOK:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'is now the influencer manager',by:S.me||'',at:Date.now()});toast("You're the influencer manager now.")}catch{toast('Could not save.')}return}
   if(a==='factsok'){if(!db||!k||!amLead(k))return;try{await db.doc('campaigns/'+cid).update({factsOK:{by:S.me||'',at:Date.now()}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'signed off: information and messaging are correct',by:S.me||'',at:Date.now()});toast('Signed off.')}catch{toast('Could not save.')}return}
   if(a==='mklead'){if(!db||!k)return;try{await db.doc('campaigns/'+cid).update({lead:S.me||'',factsOK:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'is now the client lead',by:S.me||'',at:Date.now()});toast("You're the client lead now.")}catch{toast('Could not save.')}return}
-  if(a==='moreinv'){if(!db||!k)return;const cr=S.cr[cid]||[],o=openSlots(k,cr),n=moreN(k,cr);
+  if(a==='morereq'){
+  const el=document.getElementById('miWhy2');
+  const why=(el&&el.value.trim())||'Not enough interest';
+  const cr2=S.cr[cid]||[], o2=openSlots(k,cr2), n2=moreN(k,cr2);
+  S.miOpen=false;
+  try{
+    await db.doc('campaigns/'+cid).update({inviteReq:{n:n2,open:o2,reason:String(why).slice(0,300),status:'open',by:S.me||'',at:Date.now()}});
+    await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked for ${n2} more invites: ${String(why).slice(0,160)}`,by:S.me||'',at:Date.now()});
+    toast('Asked for '+n2+' more creators.');
+  }catch(e){ toast('Could not ask: '+e.message); }
+  render(); return}
+if(a==='moreinv'){if(!db||!k)return;const cr=S.cr[cid]||[],o=openSlots(k,cr),n=moreN(k,cr);
     const rb=$('#miWhy');if(!rb||rb.hidden){S.miOpen=true;render();setTimeout(()=>$('#miWhy')?.focus(),50);return}const why=rb.value.trim()||'Not enough interest';S.miOpen=false;
     try{await db.doc('campaigns/'+cid).update({inviteReq:{n,open:o,reason:String(why).slice(0,300),status:'open',by:S.me||'',at:Date.now()}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked for ${n} more invites: ${String(why).slice(0,80)}`,by:S.me||'',at:Date.now()});
       ping($('#stepBar'),`[Influencer Hub] More invites requested: campaigns/${cid} (${n} creators). Review it in the hub.`,cid);toast(`Requested ${n} more creators. They have to be found by hand; Tina checks before invites go out.`)}catch{toast('Could not save.')}return}
