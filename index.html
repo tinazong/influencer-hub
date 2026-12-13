@@ -563,7 +563,8 @@ async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='n
   if(a==='morereq'){
   const el=document.getElementById('miWhy2');
   const why=(el&&el.value.trim())||'Not enough interest';
-  const cr2=S.cr[cid]||[], o2=openSlots(k,cr2), n2=moreN(k,cr2);
+  const cr2=S.cr[cid]||[]; let o2=1, n2=20;
+  try{ o2=openSlots(k,cr2); n2=moreN(k,cr2)||20; }catch(e){}
   S.miOpen=false;
   try{
     await db.doc('campaigns/'+cid).update({inviteReq:{n:n2,open:o2,reason:String(why).slice(0,300),status:'open',by:S.me||'',at:Date.now()}});
@@ -571,25 +572,7 @@ async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='n
     toast('Asked for '+n2+' more creators.');
   }catch(e){ toast('Could not ask: '+e.message); }
   render(); return}
-if(a==='moreinv'){if(!db||!k)return;const cr=S.cr[cid]||[],o=openSlots(k,cr),n=moreN(k,cr);
-    const rb=$('#miWhy');if(!rb||rb.hidden){S.miOpen=true;render();setTimeout(()=>$('#miWhy')?.focus(),50);return}const why=rb.value.trim()||'Not enough interest';S.miOpen=false;
-    try{await db.doc('campaigns/'+cid).update({inviteReq:{n,open:o,reason:String(why).slice(0,300),status:'open',by:S.me||'',at:Date.now()}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked for ${n} more invites: ${String(why).slice(0,80)}`,by:S.me||'',at:Date.now()});
-      ping($('#stepBar'),`[Influencer Hub] More invites requested: campaigns/${cid} (${n} creators). Review it in the hub.`,cid);toast(`Requested ${n} more creators. They have to be found by hand; Tina checks before invites go out.`)}catch{toast('Could not save.')}return}
-  if(a==='kitreq'){if(!db)return;try{await db.doc('campaigns/'+cid).update({kit:{status:'requested',by:S.me||'',at:Date.now()}});toast('Kit requested.')}catch{toast('Could not save.')}return}
-  if(a==='tplok'){if(!S.owner||!db)return;try{const first=!CR().some(x=>x.stage!=='out')&&!(k.inviteReq&&['open','working','with_codex'].includes(k.inviteReq.status));await db.doc('campaigns/'+cid).update({tplOK:{by:S.me||'',at:Date.now()},...(first?{inviteReq:{n:Math.min(50,Math.max(10,slotTotal(k)*10)),open:slotTotal(k),reason:'First shortlist (starts automatically after sign-off)',status:'open',by:'auto',at:Date.now()}}:{})});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'approved the message templates',by:S.me||'',at:Date.now()});toast('Messages approved.')}catch{toast('Could not save.')}return}
-  if(a==='okall'){if(!S.owner||!db)return;if(!S.okAll){S.okAll=true;render();setTimeout(()=>{S.okAll=false;render()},6000);return}S.okAll=false;const L=CR().filter(x=>x.stage==='shortlist');try{for(const x of L)await db.doc(`campaigns/${cid}/creators/${x.id}`).update({stage:'to_invite',at:Date.now(),by:S.me||''});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`approved ${L.length} shortlisted creators to invite`,by:S.me||'',at:Date.now()});toast(`${L.length} approved: they're in "Invites to send".`)}catch{toast('Could not save.')}return}
-   if(a==='edopen'){S.editing=to;render();setTimeout(()=>$('#edT')?.focus(),50);return}
-  if(a==='edcancel'){S.editing=null;render();return}
-  if(a==='edsave'){if(!amLead(k)||signed(k,'factsOK')){toast('Only the client lead can edit, before signing off.');return}const v=($('#edT')?.value||'').trim();if(!v){toast('The message is empty.');return}
-    if(v===((k.tpl||{})[to]||'').trim()){S.editing=null;render();return}
-    try{await db.doc('campaigns/'+cid).update({tpl:{...(k.tpl||{}),[to]:v.slice(0,6000)},tplOK:null,msgEdited:{by:S.me||'',at:Date.now(),which:to}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`client lead edited the ${({invite:'invite',form:'sign-up form reply',confirm:'booking confirmation',reject:'polite no'})[to]} message`,by:S.me||'',at:Date.now()});S.editing=null;render();toast("Saved. Tina's sign-off will be needed again.")}catch{toast('Could not save.')}return}
-  if(a==='rewrite'){S.tab='s2';render();rewrite();return}
-  if(!c)return;
-  if(a==='ntag'){const t=to;S.ntags=S.ntags||[];S.ntags=S.ntags.includes(t)?S.ntags.filter(x=>x!==t):[...S.ntags,t];const keep=$('#ntT')?.value||'';const dd=$('#dr');dd.dataset.id='';drawer();if($('#ntT'))$('#ntT').value=keep;return}
-  if(a==='imnote'){const txt=($('#ntT')?.value||'').trim(),tags=S.ntags||[];if(!txt&&!tags.length){toast('Tap a tag or write a line first.');return}
-    const n={tags,text:txt.slice(0,1000),by:S.me||'',at:Date.now()};if(await save(cid,id,{imNotes:[...[].concat(c.imNotes||[]),n]},`note on ${c.h}: ${[...tags,txt].filter(Boolean).join(' · ').slice(0,80)}`)){S.ntags=[];toast('Note added.')}return}
-  if(a==='mv'){if(to==='to_invite'&&!S.owner){toast('Only Tina can approve invites.');return}if(to==='posted'&&!/^https:\/\//.test(c.post||'')){toast('Add the post link first.');S.open={cid,id};drawer();return}
-    const ts=to==='posted'&&!c.postedAt?{postedAt:Date.now()}:to==='picked'&&!c.visitedAt?{visitedAt:Date.now()}:{};if(await save(cid,id,{stage:to,...ts},`${c.h} → ${SL[to]}`))toast(`${c.h}: ${SL[to]}`);return}
+if(a==='moreinv'){ if(!db||!k)return; S.miOpen=!S.miOpen; render(); return }
   if(a==='propose'){const fp=S.open?.id===id&&$('#edF')?formPatch():{};delete fp.stage;const x={...c,...fp};
     const miss=[!x.party&&'type',!pd(x.date)&&'date',!x.time&&'time'].filter(Boolean);if(miss.length){toast('Fill in '+miss.join(', ')+' first.');return}
     if(k.cap&&weekCount(cid,x.date,id)>=k.cap&&!x.notes){toast('That week is full. Add a note explaining why, or pick another time.');return}
