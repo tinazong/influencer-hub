@@ -269,7 +269,6 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
        if(sentN) l+='Invites sent so far: <b>'+sentN+'</b>. ';
        if(bad.length) l+='<b style="color:#b3261e">'+bad.length+' failed</b>: '+bad.slice(0,3).map(c=>esc(c.h)+' ('+esc(String(c.sentError).slice(0,40))+')').join(', ')+'.';
        if(l) _ph3j.innerHTML += `<p class="stg">${l}</p>`;
-       if(S.miOpen) _ph3j.innerHTML += `<div class="acts"><input id="miWhy2" placeholder="Why? e.g. low replies, need more office parties" style="max-width:340px"><button class="pri" data-act="morereq">Ask for more creators</button></div>`;
      }
    }
    const _ph2=document.getElementById('ph2');
@@ -572,7 +571,18 @@ async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='n
     toast('Asked for '+n2+' more creators.');
   }catch(e){ toast('Could not ask: '+e.message); }
   render(); return}
-if(a==='moreinv'){ if(!db||!k)return; S.miOpen=!S.miOpen; render(); return }
+if(a==='moreinv'){
+    if(!db||!k)return;
+    const why=prompt('Why do you need more creators?','Not enough interest');
+    if(why===null) return;
+    const crM=S.cr[cid]||[]; let oM=1, nM=20;
+    try{ oM=openSlots(k,crM); nM=moreN(k,crM)||20; }catch(e){}
+    try{
+      await db.doc('campaigns/'+cid).update({inviteReq:{n:nM,open:oM,reason:String(why||'Not enough interest').slice(0,300),status:'open',by:S.me||'',at:Date.now()}});
+      await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked for ${nM} more creators: ${String(why).slice(0,160)}`,by:S.me||'',at:Date.now()});
+      toast('Asked for '+nM+' more creators.');
+    }catch(e){ toast('Could not ask: '+e.message) }
+    render(); return }
   if(a==='propose'){const fp=S.open?.id===id&&$('#edF')?formPatch():{};delete fp.stage;const x={...c,...fp};
     const miss=[!x.party&&'type',!pd(x.date)&&'date',!x.time&&'time'].filter(Boolean);if(miss.length){toast('Fill in '+miss.join(', ')+' first.');return}
     if(k.cap&&weekCount(cid,x.date,id)>=k.cap&&!x.notes){toast('That week is full. Add a note explaining why, or pick another time.');return}
