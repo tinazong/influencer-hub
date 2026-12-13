@@ -269,6 +269,15 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
        if(sentN) l+='Invites sent so far: <b>'+sentN+'</b>. ';
        if(bad.length) l+='<b style="color:#b3261e">'+bad.length+' failed</b>: '+bad.slice(0,3).map(c=>esc(c.h)+' ('+esc(String(c.sentError).slice(0,40))+')').join(', ')+'.';
        if(l) _ph3j.innerHTML += `<p class="stg">${l}</p>`;
+       (function(){
+         const risky=(S.cr[cid]||[]).filter(c=>c.restrictions && ['to_invite','shortlist'].includes(c.stage));
+         if(!risky.length) return;
+         const alc=!!k.alcohol;
+         _ph3j.innerHTML += `<p class="stg" style="color:${alc?'#b3261e':'#7a5c00'}">${alc?'⚠ This campaign involves alcohol. ':'Note: '}`+
+           `${risky.length} creator(s) waiting carry a restriction: `+
+           risky.slice(0,6).map(c=>esc(c.h)+' ('+esc(String(c.restrictions).slice(0,24))+')').join(', ')+
+           `${risky.length>6?' …':''} — check before sending.</p>`;
+       })();
        _ph3j.innerHTML += `<details style="margin:6px 0"><summary class="stg" style="cursor:pointer">Add creators by hand (paste a list)</summary>`+
          `<div class="box" style="margin-top:6px"><p class="hint">One per line: @handle, then followers if you have them. They go straight to <b>Invites to send</b>.</p>`+
          `<textarea id="addHand" rows="4" style="width:100%" placeholder="@sydneyeats 12.5k"></textarea>`+
