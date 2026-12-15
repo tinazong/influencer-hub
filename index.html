@@ -540,7 +540,7 @@ function drawer(){const o=S.open,c=o&&byId(o.cid,o.id),d=$('#dr');if(!c){d.class
   <h3 style="margin-top:22px">History</h3><div class="log">${L.length?L.map(l=>`<div class="row"><div class="m">${esc(who(l.by))}: ${esc(l.text)}</div><time>${esc(ago(l.at))}</time></div>`).join(''):'<p class="empty">No changes yet.</p>'}</div>`;
   d.classList.add('on');$('#shade').classList.add('on')}
 /* ---------- view switching ---------- */
-function render(){const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.display=S.viewAs?'flex':'none';if(S.viewAs)$('#viewTxt').textContent='Preview: you are seeing what '+(S.names[S.viewAs]||'this person')+' sees. Buttons do nothing here.'}
+function render(){window.__S=S;const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.display=S.viewAs?'flex':'none';if(S.viewAs)$('#viewTxt').textContent='Preview: you are seeing what '+(S.names[S.viewAs]||'this person')+' sees. Buttons do nothing here.'}
   
   const h=(location.hash||'').slice(1),cid=h.startsWith('c-')?h.slice(2):null,v=cid&&S.camps[cid]?'camp':h==='new'?'new':h==='team'?'team':'home';
   if(v==='camp'&&cid!==S.cur)openCamp(cid);if(v!=='camp'&&S.cur)openCamp(null);
