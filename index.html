@@ -297,7 +297,7 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
      const _ok=v=>v?'<b style="color:#2e7d32">set ✓</b>':'<b style="color:#b3261e">missing</b>';
      _ph2.innerHTML += `<p class="stg">Setup: form ${_ok(_L2.form)} · responses sheet ${_ok(_L2.tracker)} · client sheet ${_ok(_L2.client)} · sender ${_ok(_S2.handle)}</p>` +
        `<details style="margin:6px 0 12px"><summary class="stg" style="cursor:pointer">Set up this campaign (links + sending account)</summary>` +
-       `<div class="box" style="margin-top:8px"><p class="hint">Paste the links once the form and sheets exist. These are used everywhere else in the campaign.</p>` +
+       `<div class="box" style="margin-top:8px"><p class="hint">Paste the links once the form and sheets exist. These are used everywhere else in the campaign.</p>` + `<p class="hint"><b>Making the form (about 2 minutes):</b> open the master form → File → Make a copy → rename it for this campaign → Responses → Link to Sheets → <b>new spreadsheet</b>. Never reuse last month's responses sheet — old answers would flood in. Then paste the new <b>Responses sheet URL</b> here.</p>` + 
        `<p><label>Sign-up form URL<br><input id="suForm" value="${esc(_L2.form||'')}" style="width:100%"></label></p>` +
        `<p><label>Responses sheet URL (the sheet the form writes into)<br><input id="suTracker" value="${esc(_L2.tracker||'')}" style="width:100%"></label></p>` +
        `<p><label>Client sheet URL (what the client reads)<br><input id="suClient" value="${esc(_L2.client||'')}" style="width:100%"></label></p>` +
