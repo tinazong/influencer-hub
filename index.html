@@ -350,7 +350,7 @@ function moreN(k,cr){return Math.min(50,Math.max(10,openSlots(k,cr)*10))}
 function renderSteps(){const k=C(),el=$('#stepBar');if(!k){el.hidden=true;return}const cr=S.cr[S.cur]||[],n=curStep(k,cr),vw=/^s\d$/.test(S.tab||'')?+S.tab.slice(1):0;
   const _vis=STEPS.map((x,i)=>({x,i}));
   el.hidden=false;el.innerHTML=`<div class="steps">${_vis.map(({x:[t],i})=>`<button type="button" class="st ${i+1<n?'dn':i+1===n?'on':''} ${i+1===vw?'vw':''}" data-step="${i+1}"><b>${i+1}. ${esc(t)}</b><i>${esc(stepWho(k,i+1))}</i></button>`).join('')}</div>
-  <div class="stepnow"><b>Next step:</b> ${esc((()=>{const nx=nextOf(S.cur)||{};return (nx.who?nx.who+' — ':'')+(nx.what||'')})())}${n===2&&vw!==2?' <button type="button" data-tabgo="s2">Go to kit & sign-off</button>':''}${S.owner&&n===2?' <button type="button" data-act="skipstep" title="Tina only: move on without the normal sign-offs (for testing or urgent cases). Logged.">'+(S.skipArm===S.cur?'Click again to skip (logged as your override)':'Skip this step (Tina)')+'</button>':''}</div>
+  <div class="stepnow"><b>Next step:</b> ${esc((()=>{const nx=nextOf(S.cur)||{};return (nx.who?nx.who+' — ':'')+(nx.what||'')})())}${n===2&&vw!==2?' <button type="button" data-tabgo="s2">Go to kit & sign-off</button>':''}</div>
   `;}
 const LOCK=['approved','confirmed','picked','draft','posted'],LIVE=['booked','proposed',...LOCK];
 const S={all:{},acc:{},people:{},camps:{},cr:{},log:[],cur:null,tab:null,owner:false,me:null,write:true,q:'',open:null,names:{},mine:false,brief:''};
