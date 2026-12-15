@@ -99,7 +99,7 @@ a{color:var(--flame)}
 @media(prefers-reduced-motion:reduce){aside,.toast{transition:none}}
 @media(max-width:860px){.grid2,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.wk{grid-template-columns:6em minmax(0,1fr) 4em}.f2{grid-template-columns:minmax(0,1fr)}}
-#mPick{display:none}.box:has(#tReplied){display:none}.ownerOnly{display:none}body.is-owner .ownerOnly{display:block}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}#topGrid{display:none!important}#flagWrap{display:none!important}#mPick{display:none}.box:has(#tReplied){display:none}.ownerOnly{display:none}body.is-owner .ownerOnly{display:block}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}</style>
+#mPick{display:none}.box:has(#tReplied){display:none}.ownerOnly{display:none}body.is-owner .ownerOnly{display:block}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}#flagWrap{display:none!important}#mPick{display:none}.box:has(#tReplied){display:none}.ownerOnly{display:none}body.is-owner .ownerOnly{display:block}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}</style>
 </head>
 <body>
 <header class="band top">
@@ -207,7 +207,7 @@ a{color:var(--flame)}
 <script src="adapter.js?v=ed5f5a5bbb"></script>
 <script>
 {
-const SHOW_STEPS=[3,4];
+const SHOW_STEPS=[1,2,3,4,5,6];
 const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],['invited','Invited'],['replied','Said yes'],['form_sent','Form link sent'],['booked','Form in'],['proposed','With the client'],['confirmed','Confirmed'],['picked','Visited / picked up'],['draft','Draft in'],['posted','Posted'],['out','Not going ahead']];
 const KITS={requested:'requested, waiting for someone to build it',building:'being built',waiting_tina:'waiting for Tina',ready:'ready, waiting for Tina to publish',live:'live',update_requested:'change requested, waiting for someone to update it'};
 const SL=Object.fromEntries(STAGES),ORDER=STAGES.map(s=>s[0]);
@@ -231,7 +231,7 @@ function renderSignoff(){const k=C();if(!k)return;const g=signed(k,'kitOK'),f=si
     row(f&&k.factsOK,'1. Client lead: the information and messaging are correct',esc(amLead(k)?'You':L?who(L):'No client lead yet'),'',amLead(k)?'<button class="okb" data-act="factsok">Everything is correct: sign off</button>':'<span class="stg">Waiting</span>',!amLead(k)&&db?'<button type="button" data-act="mklead">Make me the client lead</button>':'')+
     row(m&&k.tplOK,'2. Tina: the messages are OK to send','Tina','',!f?'<span class="stg">After the client lead</span>':S.owner?'<button class="okb" data-act="tplok">OK to send: sign off</button>':'<span class="stg">Waiting</span>','')}
 function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
-  STEPS.forEach(([t,w,d],i)=>{const h=$('#ph'+(i+1));if(h)h.innerHTML=`<h2>${S.showAll?'Step '+(i+1)+': ':''}${esc(t)}</h2><p>${esc(w)} · ${esc(d)}${S.showAll?(i+1<n?' · ✓ done':i+1>n?' · not reached yet':' · we are here'):''}</p>${i+1===4?`<p class="lab" style="margin-top:8px">${cr.filter(c=>['confirmed','picked','draft','posted'].includes(c.stage)).length} of ${slotTotal(k)} slots confirmed</p>`:''}`});
+  STEPS.forEach(([t,w,d],i)=>{const h=$('#ph'+(i+1));if(h)h.innerHTML=`<h2>Step ${i+1}: ${esc(t)}</h2><p>${esc(w)} · ${esc(d)}${i+1<n?' · ✓ done':i+1>n?' · not reached yet':' · we are here'}</p>${i+1===4?`<p class="lab" style="margin-top:8px">${cr.filter(c=>['confirmed','picked','draft','posted'].includes(c.stage)).length} of ${slotTotal(k)} slots confirmed</p>`:''}`});
   const _sf=(k.sendFrom&&(k.sendFrom.handle||k.sendFrom))||'';
    const _ph3=document.getElementById('ph3');
    if(_ph3){
@@ -346,11 +346,10 @@ function curStep(k,cr){const ks=(k.kit||{}).status;if(k.status==='done')return 6
   if(!cr.some(c=>!['out','shortlist','to_invite'].includes(c.stage)))return 3;if(openSlots(k,cr)>0)return 4;if(cr.some(c=>['approved','confirmed','picked','draft'].includes(c.stage)))return 5;return 6}
 function moreN(k,cr){return Math.min(50,Math.max(10,openSlots(k,cr)*10))}
 function renderSteps(){const k=C(),el=$('#stepBar');if(!k){el.hidden=true;return}const cr=S.cr[S.cur]||[],n=curStep(k,cr),vw=/^s\d$/.test(S.tab||'')?+S.tab.slice(1):0;
-  const _vis=S.showAll?STEPS.map((x,i)=>({x,i})):STEPS.map((x,i)=>({x,i})).filter(o=>SHOW_STEPS.includes(o.i+1));
-  el.hidden=false;el.innerHTML=`<div class="steps">${_vis.map(({x:[t,w],i})=>`<button type="button" class="st ${i+1<n?'dn':i+1===n?'on':''} ${i+1===vw?'vw':''}" data-step="${i+1}"><b>${S.showAll?i+1+'. ':''}${esc(t)}</b>${S.showAll?`<i>${esc(w)}</i>`:''}</button>`).join('')}<button type="button" class="st" id="moreSteps" style="flex:0 0 132px"><b>${S.showAll?'Fewer':'All steps'}</b><i>${S.showAll?'':'brief · kit · templates · posts'}</i></button></div>
+  const _vis=STEPS.map((x,i)=>({x,i}));
+  el.hidden=false;el.innerHTML=`<div class="steps">${_vis.map(({x:[t,w],i})=>`<button type="button" class="st ${i+1<n?'dn':i+1===n?'on':''} ${i+1===vw?'vw':''}" data-step="${i+1}"><b>${i+1}. ${esc(t)}</b><i>${esc(w)}</i></button>`).join('')}</div>
   <div class="stepnow"><b>Now at step ${n}:</b> ${esc(STEPS[n-1][2])}${n===2&&vw!==2?' <button type="button" data-tabgo="s2">Go to kit & sign-off</button>':''}${S.owner&&n===2?' <button type="button" data-act="skipstep" title="Tina only: move on without the normal sign-offs (for testing or urgent cases). Logged.">'+(S.skipArm===S.cur?'Click again to skip (logged as your override)':'Skip this step (Tina)')+'</button>':''}</div>
-  `;
-  if(!S.showAll){const _sn=el.querySelector('.stepnow');if(_sn)_sn.remove()}}
+  `;}
 const LOCK=['approved','confirmed','picked','draft','posted'],LIVE=['booked','proposed',...LOCK];
 const S={all:{},acc:{},people:{},camps:{},cr:{},log:[],cur:null,tab:null,owner:false,me:null,write:true,q:'',open:null,names:{},mine:false,brief:''};
 let db=null,user=null,sample=null,cm=null,logUn=null,chUn=null;const subs={};
@@ -544,7 +543,7 @@ function render(){const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.dis
   
   const h=(location.hash||'').slice(1),cid=h.startsWith('c-')?h.slice(2):null,v=cid&&S.camps[cid]?'camp':h==='new'?'new':h==='team'?'team':'home';
   if(v==='camp'&&cid!==S.cur)openCamp(cid);if(v!=='camp'&&S.cur)openCamp(null);
-  const k=C();$('#tabs').hidden=true;if(v==='camp'&&!S.tab){const _n=curStep(k,CR());S.tab='s'+(SHOW_STEPS.includes(_n)?_n:(_n<=3?3:4))}if(v==='camp'&&/^s\d$/.test(S.tab||'')&&!SHOW_STEPS.includes(+S.tab.slice(1))&&!S.showAll){const _n2=curStep(k,CR());S.tab='s'+(_n2<=3?3:4)}$('#topGrid').hidden=!(v==='camp'&&(S.tab==='s4'||S.tab==='s5'||S.tab==='all'));var capCol=document.getElementById('weeks');if(capCol&&capCol.parentElement&&k)capCol.parentElement.hidden=!(Number(k.cap)>0);$('#flagWrap').hidden=!(v==='camp'&&[].concat(k.flags||[]).length);
+  const k=C();$('#tabs').hidden=true;if(v==='camp'&&!S.tab)S.tab='s'+curStep(k,CR());$('#topGrid').hidden=!(v==='camp'&&(S.tab==='s4'||S.tab==='s5'||S.tab==='all'));var capCol=document.getElementById('weeks');if(capCol&&capCol.parentElement&&k)capCol.parentElement.hidden=!(Number(k.cap)>0);$('#flagWrap').hidden=!(v==='camp'&&[].concat(k.flags||[]).length);
   $('#crumb').innerHTML=v==='home'?'':'<a href="#campaigns">← All campaigns</a>';
   $('#title').textContent=v==='camp'?k.client+' · '+k.name:v==='new'?'New campaign':'Influencer hub';
   $('#sub').textContent=v==='camp'?[k.offer,k.location,k.cap?`Max ${k.cap} bookings a week`:''].filter(Boolean).join(' · '):v==='new'?'Fill in the brief form (or paste a brief you already have), check the brief and setup, then create. Then add the creators you invited.':'Every influencer campaign in one place. Staff run the campaigns; Tina approves every booking before it\'s confirmed.';
@@ -976,6 +975,7 @@ function renderStep4(){
   host.innerHTML = `
     <div class="pagehead"><h2>Answers</h2>
       <p>Form answers land here. Press <b>Add to client sheet</b> — the row is written into the client's own sheet, in their columns.</p></div>
+    ${k.clientSync?`<div class="box"><h3>Tracker — from the client sheet</h3><p class="stg"><b>${k.clientSync.confirmed||0}</b> confirmed · <b>${k.clientSync.posted||0}</b> posted · <b>${k.clientSync.pending||0}</b> to confirm${k.clientSync.overdue?' · <b>'+k.clientSync.overdue+'</b> overdue':''}${k.clientSync.unmatched?' · '+k.clientSync.unmatched+' not matched':''}</p><p class="hint">Read from the "${esc(k.clientSync.tab||'client sheet')}" tab ${esc(ago(k.clientSync.at))}.</p></div>`:''}
     <div class="box"><h3>Client sheet</h3>
       <p class="hint">This is the sheet the client reads. Add each creator to it, and change their status there.</p>
       ${links.client?`<p><a href="${esc(links.client)}" target="_blank" rel="noopener">Open the client sheet ↗</a></p>`:'<p class="stg">No client sheet linked for this campaign yet.</p>'}
