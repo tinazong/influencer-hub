@@ -196,7 +196,7 @@ a{color:var(--flame)}
       <label for="sBriefT">Creator brief</label><textarea id="sBriefT" class="tall"></textarea>
       <div class="acts"><button type="button" data-copy="sBriefT">Copy brief</button><button type="button" id="sRewrite">Rewrite messages from brief</button><span class="hint" id="sRwStatus" style="margin:0"></span><a class="btn" id="sBriefLink" hidden>Open brief doc</a></div>
       <div id="sFields"></div>
-      <div class="acts"><button class="pri">Save setup</button><button type="button" data-act="takeover">I'm running this campaign</button><button type="button" data-act="status" id="sStatus">Mark campaign finished</button></div></form>
+      <div class="acts"><button class="pri">Save setup</button><button type="button" data-act="status" id="sStatus">Mark campaign finished</button></div></form>
     <div class="box" id="rvBox" hidden style="border-color:var(--wa)"><h3>Things to fix in the brief</h3><p class="hint"><b>Must fix</b> = creators would get wrong or missing information, or we'd say something we can't back up. <b>Nice to have</b> = would make the campaign better. These are suggestions only: nothing changes by itself. If you agree, update it yourself (brief, form or messages) and press <b>Updated</b>; otherwise press <b>Dismiss</b>. Items marked "Tina decided" are already settled.</p><div id="rvList"></div></div>
     <form class="box" id="chF"><h3>Request a change to the brief</h3><p class="hint">Every brief change goes through here, not by chat, so the sign-up form, influencer sheet and messages are updated together and there's a record. Someone updates the kit by hand, not automatically. Then the client lead signs off the information again, and Tina signs off the messaging again if it changed.</p><textarea id="chT" placeholder="What changed, who asked for it, and from when it applies"></textarea><div class="acts"><button class="pri">Submit change</button></div><div id="chList" style="margin-top:10px"></div></form>
     <details class="box"><summary><b>Brief form answers</b></summary><div class="tpl" id="sIntake" style="margin-top:10px"></div></details>
@@ -302,7 +302,7 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
        `<p><label>Client sheet URL (what the client reads)<br><input id="suClient" value="${esc(_L2.client||'')}" style="width:100%"></label></p>` +
        `<p><label>Sends invites from (handle, no @)<br><input id="suHandle" value="${esc(_S2.handle||'')}" placeholder="famediaau" style="width:100%"></label></p>` +
        `<p><label>Browser profile<br><input id="suProfile" value="${esc(_S2.profile||'')}" placeholder="Profile 1" style="width:100%"></label></p>` +
-       `<div class="acts"><button class="pri" data-act="savesetup">Save setup</button></div></div></details>`;
+       `<div class="acts"><button class="pri" data-act="savesetup">Save links &amp; sender</button></div></div></details>`;
    }
    (function(){
      const v1=document.getElementById('v-s1'); if(!v1) return;
