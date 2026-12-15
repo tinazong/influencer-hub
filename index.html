@@ -371,7 +371,7 @@ const nameOf=u=>{if(!u)return '';const n=(S.names||{})[u]||((S.people||{})[u]||{
 function stepWho(k,i){const lead=nameOf(k.lead||k.by)||'Unassigned',mgr=nameOf(k.runBy)||'Unassigned';
   if(i===1)return lead+' · client lead';if(i===2)return lead+' → Tina';return mgr+' · influencer manager'}
 function whoDoesWhat(k){const lead=nameOf(k.lead||k.by)||'Unassigned',mgr=nameOf(k.runBy)||'Unassigned';
-  return 'Client lead: '+lead+' — brief, sign-off, checking answers. Influencer manager: '+mgr+' — invites, answers, visits, posts, wrap-up. Tina — settings, adding creators, and fixing anything stuck.'}
+  return 'Client lead: '+lead+' — brief, checking the messages, sign-off, checking answers.  Influencer manager: '+mgr+' — form, responses sheet, invites, answers, visits, posts.  Tina — settings, adding creators, and fixing anything stuck.'}
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
 const C=(cid=S.cur)=>S.camps[cid];
 const CR=(cid=S.cur)=>S.cr[cid]||[];
@@ -701,7 +701,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(S.viewAs){toa
     const ch=Object.keys(p).filter(x=>String(p[x]??'')!==String(c[x]??''));if(!ch.length){toast('No changes.');return}
     if(await save(o.cid,c.id,p,ch.includes('stage')?`${c.h} → ${SL[p.stage]}`:`updated ${c.h} (${ch.join(', ')})`)){document.activeElement?.blur();toast('Saved.')}}
   if(f==='sForm'&&db&&S.cur){try{await db.doc('campaigns/'+S.cur).update((x=>({...x,brief:$('#sBriefT').value.slice(0,60000),...(JSON.stringify(x.tpl)!==JSON.stringify({invite:'',form:'',confirm:'',...(C().tpl||{})})?{tplOK:null,factsOK:null}:{}),...(['offer','location','deliverables','postDays','cap','slots','facts','rules'].some(f=>JSON.stringify(x[f]??'')!==JSON.stringify(C()[f]??''))?{factsOK:null}:{})}))(readFields('s',C())));document.activeElement?.blur();toast('Setup saved.');render()}catch{toast('Could not save.')}}
-  if(f==='nForm'){if(!db){toast('Not connected.');return}const d=readFields('n');if(!d.client||!d.name){toast('Add the client and campaign name.');return}
+  if(f==='nForm'){if(!db){toast('Not connected.');return}const d=readFields('n');const _brief=$('#nBrief').value;if(!d.client||!d.name){toast('Add the client and campaign name.');return}
     let id=slug(d.client+' '+d.name)||'campaign';if(S.camps[id])id+='-'+Date.now().toString(36).slice(-4);
     const it=MODE==='form'?readIntake():null;const must=(S.review||[]).filter(x=>x.level==='must');
     if(must.length&&!S.subOK){S.subOK=true;toast(`${must.length} must-fix item${must.length>1?'s are':' is'} still open. Press Submit again to send it anyway; Tina will see them.`);return}
@@ -710,7 +710,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(S.viewAs){toa
     try{await db.doc('campaigns/'+id).set({...d,brief:$('#nBrief').value.slice(0,60000),...(it&&Object.keys(it).length?{intake:it}:{}),review:S.review||[],kit:{status:'requested',by:S.me||'',at:Date.now()},lead:S.me||'',factsOK:null,status:'active',runBy:S.me||'',by:S.me||'',at:Date.now()});
       ping($('#nForm'),`New brief: ${d.client} · ${d.name} — from ${S.names[S.me]||'a team member'}. Open the hub → Needs you.`,id);
       for(const x of it?handles(it.reach):[])await db.doc(`campaigns/${id}/creators/${x}`).set({h:'@'+x,stage:'shortlist',notes:'Requested in the brief.',at:Date.now(),by:S.me||''});
-      if(it)await saveClient(it);await db.collection(`campaigns/${id}/log`).add({h:'',text:'submitted the brief and requested the campaign kit',by:S.me||'',at:Date.now()});S.review=[];S.subOK=false;$('#nBrief').value='';$('#iReview').innerHTML='';if(it){try{localStorage.removeItem('hubIntake')}catch{}}S.tab='pipeline';location.hash='#c-'+id;toast('Brief submitted. Tina has been notified; the kit is requested.')}catch(e){toast('Could not create: '+((e&&e.message)||e||'unknown'));console.error(e)}}
+      if(it)await saveClient(it);await db.collection(`campaigns/${id}/log`).add({h:'',text:'submitted the brief and requested the campaign kit',by:S.me||'',at:Date.now()});S.review=[];S.subOK=false;$('#nBrief').value='';$('#iReview').innerHTML='';if(it){try{localStorage.removeItem('hubIntake')}catch{}}S.tab='pipeline';location.hash='#c-'+id;toast('Brief submitted. The kit is requested — the AI is drafting the messages.');(function(){if(!sample)return;const f={offer:d.offer||'',location:d.location||'',deliverables:(d.deliverables||[]).join('\n'),postWithinDays:d.postDays||'',maxPerWeek:d.cap||'',creatorTypes:(d.slots||[]).map(x=>x.n+' × '+x.label).join('\n'),facts:(d.facts||[]).map(x=>x.label+': '+(x.v||'')).join('\n')};const pr='Rewrite the three message templates for this influencer campaign.\n'+KIT+'\nReturn only JSON: {"hook":"the hook used, or empty","tpl":{"invite":"","form":"","confirm":""}}\nCAMPAIGN SETUP (team-confirmed facts; in "facts", a "Label: value" line with a value is known, without one it is missing):\n'+JSON.stringify(f)+'\nBRIEF (between the markers):\n<<<\n'+_brief.slice(0,40000)+'\n>>>';sample.json(pr,{modelTier:'default'}).then(function(r){const t=(r&&r.tpl)||{};if(!t.invite)return;return db.doc('campaigns/'+id).update({tpl:t}).then(function(){return db.collection('campaigns/'+id+'/log').add({h:'',text:'AI drafted the messages from the brief',by:S.me||'',at:Date.now()})}).then(function(){render();toast('Messages drafted — the client lead can check them on Step 2.')})}).catch(function(){})})()}catch(e){toast('Could not create: '+((e&&e.message)||e||'unknown'));console.error(e)}}
   if(f==='chF'&&db&&S.cur){const t=$('#chT').value.trim();if(t.length<5){toast('Describe the change first.');return}if((S.ch||[]).some(x=>x.status!=='done'&&String(x.text||'').trim()===t)){toast('That change is already requested.');return}
     try{const cid=S.cur,cr=await db.collection(`campaigns/${cid}/changes`).add({text:t.slice(0,4000),status:'open',by:S.me||'',at:Date.now()});ping($('#chF'),`New change request on ${(C()&&C().client+' · '+C().name)||'a campaign'}. Open the hub to review it.`,cid);await db.doc('campaigns/'+S.cur).update({kit:{...(C().kit||{}),status:'update_requested',at:Date.now(),by:S.me||''}});
       await db.collection(`campaigns/${S.cur}/log`).add({h:'',text:'requested a brief change: '+t.slice(0,80),by:S.me||'',at:Date.now()});$('#chT').value='';toast('Change submitted. Someone updates the kit by hand.')}catch{toast('Could not submit.')}}
@@ -891,18 +891,14 @@ function nextOf(id){
   if(k.status==='done') return {who:'', what:'finished'};
   const ks=(k.kit&&k.kit.status)||'';
   const links=k.links||{};
-  const missing=[];
-  if(!links.form) missing.push('sign-up form');
-  if(!links.tracker) missing.push('responses sheet');
-  if(!(k.tpl&&Object.keys(k.tpl).length)) missing.push('messages');
-  if(ks!=='live') missing.push('kit sign-off');
-  if(!links.form || !links.tracker || !(k.tpl&&Object.keys(k.tpl).length))
-    return {who:'Tina', what:'finish the kit: '+(missing.length?missing.join(', '):'details')};
-  if(ks==='ready') return {who:nm(k.lead), what:'sign off the kit and messages'};
-  if(ks==='update_requested') return {who:'Tina', what:'update the kit for the change request, then it goes to '+nm(k.lead)+' to sign'};
-  if(ks!=='live') return {who:'Tina', what:'publish the kit, then it goes to '+nm(k.lead)+' to sign'};
-  if(!k.factsOK) return {who:nm(k.lead), what:'sign off the brief facts'};
+  const hasTpl=!!(k.tpl&&(k.tpl.invite||'').trim());
+  if(!hasTpl) return {who:nm(k.runBy), what:'write the messages (Edit the brief, messages & setup → Rewrite messages from brief)'};
+  if(!links.form) return {who:nm(k.runBy), what:'make the sign-up form and paste its link'};
+  if(!links.tracker) return {who:nm(k.runBy), what:'link the responses sheet'};
+  if(!k.factsOK) return {who:nm(k.lead), what:'check the brief and the messages, then sign off'};
   if(!k.tplOK) return {who:nm(k.lead), what:'sign off the messages'};
+  if(ks==='update_requested') return {who:nm(k.runBy), what:'update the kit for the change request, then '+nm(k.lead)+' signs'};
+  if(ks!=='live') return {who:nm(k.runBy), what:'publish the kit — mark it live'};
   if(s.booked) return {who:nm(k.runBy), what:'put '+s.booked+' form answer'+(s.booked>1?'s':'')+' in the client sheet'};
   if(s.replied) return {who:nm(k.runBy), what:'send the form link to '+s.replied+' creator'+(s.replied>1?'s':'')};
   if(s.prop) return {who:nm(k.lead), what:"get the client's answer on "+s.prop};
