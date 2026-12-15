@@ -132,10 +132,11 @@ a{color:var(--flame)}
   <section class="view" id="v-home">
     <div id="runnerBox" class="box" style="display:none"></div>
     <div class="box" id="ownerQ" hidden><h3>Needs you</h3><p class="hint">New briefs, red flags, shortlists and bookings waiting for your OK, across every campaign.</p><div id="hNeeds"></div><div id="hQueue"></div></div>
-    <div class="tools"><a class="btn pri" href="#new">New campaign</a><a class="btn" href="#team" id="teamLink" hidden>Settings</a><label style="margin:0;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mine" style="width:auto"> Only campaigns I run</label></div>
+    <div class="tools"><a class="btn pri" href="#new">New campaign</a><a class="btn" href="#status" id="statusLink">Status</a><a class="btn" href="#team" id="teamLink" hidden>Settings</a><label style="margin:0;display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="mine" style="width:auto"> Only campaigns I run</label></div>
     <div class="camps" id="camps"></div>
   </section>
-  <section class="view" id="v-team"><div class="box"><h3>Settings</h3><p class="hint">Choose what each person sees. Everyone always sees the campaigns they started or run. People appear here after they open the hub once. This hides campaigns on the page for your team; it is not a lock against someone determined to dig into the data.</p><div id="teamList"></div></div><div class="box"><h3>Campaign roles</h3><p class="hint">One client lead and one influencer manager per campaign. Only you can change these — the person who created a campaign starts as its lead.</p><div id="roleList"></div></div>
+  <section class="view" id="v-status"><div class="pagehead"><h2>Status</h2><p>Every live campaign at a glance. Green means it can move on its own, amber needs a person, red needs you.</p></div><div id="statusHead"></div><div id="statusList"></div></section>
+<section class="view" id="v-team"><div class="box"><h3>Settings</h3><p class="hint">Choose what each person sees. Everyone always sees the campaigns they started or run. People appear here after they open the hub once. This hides campaigns on the page for your team; it is not a lock against someone determined to dig into the data.</p><div id="teamList"></div></div><div class="box"><h3>Campaign roles</h3><p class="hint">One client lead and one influencer manager per campaign. Only you can change these — the person who created a campaign starts as its lead.</p><div id="roleList"></div></div>
 <div class="box"><h3>Master blocklist &amp; rules</h3><p class="hint">Hard rules for sourcing and the one-click list. These apply to every campaign.</p><div id="blockList"></div></div><p><a href="#">← All campaigns</a></p></section>
   <section class="view" id="v-new">
     <div class="tools"><button type="button" class="pri" data-mode="form" id="mdForm">Fill in the brief form</button><button type="button" data-mode="paste" id="mdPaste">I already have a brief</button></div>
@@ -547,7 +548,7 @@ function drawer(){const o=S.open,c=o&&byId(o.cid,o.id),d=$('#dr');if(!c){d.class
 /* ---------- view switching ---------- */
 function render(){const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.display=S.viewAs?'flex':'none';if(S.viewAs)$('#viewTxt').textContent='Preview: you are seeing what '+(S.names[S.viewAs]||'this person')+' sees. Buttons do nothing here.'}
   
-  const h=(location.hash||'').slice(1),cid=h.startsWith('c-')?h.slice(2):null,v=cid&&S.camps[cid]?'camp':h==='new'?'new':h==='team'?'team':'home';
+  const h=(location.hash||'').slice(1),cid=h.startsWith('c-')?h.slice(2):null,v=cid&&S.camps[cid]?'camp':h==='new'?'new':h==='team'?'team':h==='status'?'status':'home';
   if(v==='camp'&&cid!==S.cur)openCamp(cid);if(v!=='camp'&&S.cur)openCamp(null);
   const k=C();$('#tabs').hidden=true;if(v==='camp'&&!S.tab)S.tab='s'+curStep(k,CR());$('#topGrid').hidden=!(v==='camp'&&(S.tab==='s4'||S.tab==='s5'||S.tab==='all'));var capCol=document.getElementById('weeks');if(capCol&&capCol.parentElement&&k)capCol.parentElement.hidden=!(Number(k.cap)>0);$('#flagWrap').hidden=!(v==='camp'&&[].concat(k.flags||[]).length);
   $('#crumb').innerHTML=v==='home'?'':'<a href="#campaigns">← All campaigns</a>';
@@ -557,7 +558,8 @@ function render(){const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.dis
     kb.innerHTML=`<span class="pill">Kit: ${esc(KITS[ks.status]||'not requested')}</span> <span class="pill">Client lead: ${esc(nameOf(leadOf(k))||'not set')}</span> <span class="pill">Influencer manager: ${esc(k.runBy?nameOf(k.runBy):'not set')}</span>${[lk(L.form,'Sign-up form'),lk(L.client,'Client sheet'),lk(L.tracker,'Influencer sheet'),lk(L.brief,'Brief doc'),lk(L.drafts,'Drafts folder')].filter(Boolean).join(' · ')}${!ks.status?(openMust?` <button type="button" disabled title="Resolve or dismiss every must-fix item first">Request campaign kit</button> <span class="hint">${openMust} to fix in the brief first</span>`:' <button type="button" data-act="kitreq">Request campaign kit</button>'):''}`+`<div class="hint" style="margin-top:6px">${esc(whoDoesWhat(k))}</div>`}
   for(const s of document.querySelectorAll('.view'))s.classList.remove('on');
   if(v==='home'){$('#v-home').classList.add('on');renderHome()}
-  if(v==='new')$('#v-new').classList.add('on');if(v==='team'){$('#v-team').classList.add('on');renderTeam();renderBlock();renderRoles()}$('#teamLink').hidden=!(S.owner||S.viewAs)||!!S.viewAs;
+  if(v==='new')$('#v-new').classList.add('on');if(v==='status'){$('#v-status').classList.add('on');renderStatus()}
+  if(v==='team'){$('#v-team').classList.add('on');renderTeam();renderBlock();renderRoles()}$('#teamLink').hidden=!(S.owner||S.viewAs)||!!S.viewAs;
   if(v==='camp'){$('#v-'+S.tab).classList.add('on');for(const b of document.querySelectorAll('#tabs button'))b.classList.toggle('on',b.dataset.tab===S.tab);
     renderTop();renderToday();renderSignoff();renderBoard();renderMsgs();renderSetup();renderPages();renderStep4();renderStep5()}
   if(v!=='camp')$('#stepBar').hidden=true;else renderSteps();
@@ -931,6 +933,49 @@ function renderStep5(){
       <p class="hint">Link collected. These count towards the posted bar.</p>
       <div id="s5Done">${done.length?done.map(c=>row(c,0)).join(''):'<p class="stg">Nothing posted yet.</p>'}</div></div>`;
 }
+
+function renderStatus(){
+  const head=document.getElementById('statusHead'),el=document.getElementById('statusList'); if(!el) return;
+  const now=Date.now(), w=S.worker||{}, wmins=w.at?Math.floor((now-w.at)/60000):null;
+  const ids=Object.keys(S.camps||{}).filter(id=>!id.startsWith('zz-')&&S.camps[id].status!=='done').sort((a,b)=>(S.camps[a].client||'').localeCompare(S.camps[b].client||''));
+  if(!ids.length){ head.innerHTML=''; el.innerHTML='<p class="empty">No live campaigns.</p>'; return; }
+  let red=0,amber=0;
+  const rows=ids.map(id=>{
+    const k=S.camps[id], cr=CR(id), s=stats(id), n=nextOf(id), cs=k.clientSync||{}, links=k.links||{};
+    const toInv=cr.filter(c=>c.stage==='to_invite'&&!c.dmClosed).length;
+    const closedDm=cr.filter(c=>c.stage==='to_invite'&&c.dmClosed).length;
+    const failed=cr.filter(c=>c.sentError&&c.stage==='to_invite').length;
+    const acks=cr.filter(c=>c.ackPending&&!c.ackAt).length;
+    const rev=(k.review||[]).filter(x=>!['done','dismissed','skipped','resolved'].includes(x.status||'')).length;
+    const kit=k.kit||{}; const kitBad=kit.status&&kit.status!=='live';
+    const alerts=[];
+    if(kitBad) alerts.push('kit: '+(KITS[kit.status]||kit.status));
+    if(toInv) alerts.push(toInv+' approved, not sent');
+    if(closedDm) alerts.push(closedDm+' approved, messages closed');
+    if(failed) alerts.push(failed+' send failed');
+    if(acks) alerts.push(acks+' ack waiting');
+    if(rev) alerts.push(rev+' brief suggestion'+(rev>1?'s':''));
+    if(cs.unmatched) alerts.push(cs.unmatched+' in the client sheet but not in the hub');
+    if(!links.tracker&&links.form) alerts.push('no responses sheet linked');
+    if(kitBad||failed) red++; else if(alerts.length) amber++;
+    const raw=(k.tpl&&k.tpl.invite)||'';
+    const tone = (kitBad||failed) ? 'red' : (alerts.length ? 'amber' : 'green');
+    const col = tone==='red' ? '#b3261e' : tone==='amber' ? '#8a5a00' : '#2e7d32';
+    return `<div class="box" style="border-left:4px solid ${col}">
+      <div class="row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <div class="m" style="flex:1 1 300px"><a href="#c-${esc(id)}"><b>${esc(k.client)} · ${esc(k.name)}</b></a>
+          <div class="stg">${esc(n.who?n.who+' — ':'')}${esc(n.what||'')}</div></div>
+        <div class="stg">${s.inv||0} invited · ${(s.need||0)} target · ${cr.filter(c=>c.form).length} forms · ${(k.clientSync||{}).confirmed||0} confirmed · ${(k.clientSync||{}).posted||0} posted</div>
+      </div>
+      ${alerts.length?`<p class="hint" style="margin:6px 0 0">${alerts.map(esc).join(' · ')}</p>`:''}
+    </div>`;
+  }).join('');
+  head.innerHTML = `<div class="box" style="border-left:4px solid ${red?'#b3261e':amber?'#8a5a00':'#2e7d32'}">
+    <h3 style="color:${red?'#b3261e':amber?'#8a5a00':'#2e7d32'}">${red?red+' campaign'+(red>1?'s':'')+' need a look':amber?amber+' campaign'+(amber>1?'s':'')+' waiting on a person':'All campaigns moving'}</h3>
+    <p class="stg">Sender: ${wmins===null?'never checked in':wmins<15?'alive (last check '+wmins+' min ago)':'last check '+wmins+' min ago'} · sync: ${(function(){const ts=ids.map(i=>(S.camps[i].clientSync||{}).at||0);const m=Math.max(...ts);return m?Math.floor((Date.now()-m)/60000)+' min ago':'not yet'})()}</p></div>`;
+  el.innerHTML=rows;
+}
+
 function renderWorker(){
   const el=document.getElementById('runnerBox'); if(!el) return;
   const w=S.worker||{}, at=w.at||0, mins=at?Math.floor((Date.now()-at)/60000):null;
