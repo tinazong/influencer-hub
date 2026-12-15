@@ -477,7 +477,6 @@ function renderMsgs(){const k=C();if(!k)return;const T=k.tpl||{},ok=k.tplOK&&k.t
     const h=b.querySelector('h3');h.querySelector('.lockTag')?.remove();h.insertAdjacentHTML('beforeend',live?'<span class="lockTag okTag">Signed off</span>':'<span class="lockTag">Not signed off: don\'t send</span>')}
   $('#mStateH').textContent=ok?'Messages signed off':'Messages: sign off in step 3';
   $('#mState').textContent=ok?`Approved ${ago(k.tplOK.at)}. Changing the templates under Brief and setup sends them back for approval.`:'Drafts only. Tina approves the invite and messages before any outreach. Nothing here sends anything.';
-  $('#mApprove').hidden=true;
   $('#mForm').textContent=fill(T.form,k,null)||'Not written yet.';$('#mReject').textContent=fill(T.reject||REJECT,k,null);
   const kp=(S.ch||[]).filter(x=>x.source==='kit'&&x.status!=='done');$('#kpList').innerHTML=kp.map(x=>`<div class="row"><div class="m"><b style="white-space:pre-line">${esc(x.text.replace(/^(Booking|Sign-up) form \/ sheet: /,''))}</b><div>${esc(who(x.by))} · ${esc(ago(x.at))}</div></div><span class="stg">Being fixed</span></div>`).join('');$('#mInvite').textContent=fill(T.invite,k,null)||'No template yet.';
   const sel=$('#mPick'),cur=sel.value,l=CR().filter(c=>LOCK.includes(c.stage)||c.stage==='proposed');
