@@ -957,9 +957,9 @@ function renderStatus(){
     if(rev) alerts.push(rev+' brief suggestion'+(rev>1?'s':''));
     if(cs.unmatched) alerts.push(cs.unmatched+' in the client sheet but not in the hub');
     if(!links.tracker&&links.form) alerts.push('no responses sheet linked');
-    if(kitBad||failed) red++; else if(alerts.length) amber++;
+    if(kitBad||(!links.tracker&&links.form)) red++; else if(alerts.length) amber++;
     const raw=(k.tpl&&k.tpl.invite)||'';
-    const tone = (kitBad||failed) ? 'red' : (alerts.length ? 'amber' : 'green');
+    const tone = (kitBad||(!links.tracker&&links.form)) ? 'red' : (alerts.length ? 'amber' : 'green');
     const col = tone==='red' ? '#b3261e' : tone==='amber' ? '#8a5a00' : '#2e7d32';
     return `<div class="box" style="border-left:4px solid ${col}">
       <div class="row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
