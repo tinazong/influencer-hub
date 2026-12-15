@@ -382,11 +382,12 @@ function weekCount(cid,date,except){if(!pd(date))return 0;const w=isoD(mon(pd(da
 function warns(cid,c){const k=C(cid),w=[];
   if(blocked(k,c.id))w.push("On the do-not-book list. Flag to Tina if they reply.");
   if(c.flag)w.push(c.flag);
+  if(((k?.tpl||{}).confirm||'').includes('{assignment}')&&!String(c.assign||'').trim())w.push('Assignment not set — the confirmation needs {assignment}.');
   if(k?.cap>0&&['booked','proposed'].includes(c.stage)&&weekCount(cid,c.date,c.id)>=k.cap)w.push(`That week already has ${k.cap} approved booking${k.cap>1?'s':''}.`);
   const pdays=k?.postDays||7;if(['picked','draft'].includes(c.stage)&&pd(c.date)&&(today()-pd(c.date))/864e5>pdays)w.push(`Post is overdue (over ${pdays} days since the visit).`);
   return w}
-const meta=(k,c)=>[c.name,kf(c.followers)&&kf(c.followers)+' followers',c.guests&&(/[a-z]/i.test(String(c.guests))?String(c.guests):(c.guests+' guests')),c.party&&pLabel(k,c.party),pd(c.date)&&fD(c.date)+(fT(c.time)?' '+fT(c.time):'')].filter(Boolean).map(esc).join(' · ');
-function fill(t,k,c){const m={name:c?.name?c.name.trim().split(' ')[0]:null,date:c?fL(c.date):null,time:c&&fT(c.time)||null,code:c?.code||null,party:c?.party?pLabel(k,c.party).toLowerCase():null,handle:c?.h||null,'form link':k?.links?.form||null,'drafts link':k?.links?.drafts||null};
+const meta=(k,c)=>[c.name,kf(c.followers)&&kf(c.followers)+' followers',c.guests&&(/[a-z]/i.test(String(c.guests))?String(c.guests):(c.guests+' guests')),c.party&&pLabel(k,c.party),c.assign&&('Assignment: '+c.assign),pd(c.date)&&fD(c.date)+(fT(c.time)?' '+fT(c.time):'')].filter(Boolean).map(esc).join(' · ');
+function fill(t,k,c){const m={name:c?.name?c.name.trim().split(' ')[0]:null,date:c?fL(c.date):null,time:c&&fT(c.time)||null,code:c?.code||null,party:c?.party?pLabel(k,c.party).toLowerCase():null,handle:c?.h||null,'form link':k?.links?.form||null,'drafts link':k?.links?.drafts||null,assignment:c?.assign||null};
   for(const f of k?.facts||[])if(f.v)m[f.label.toLowerCase()]=f.v;
   return String(t||'').replace(/\{([^{}\n]{1,60})\}/g,(a,x)=>m[x.trim().toLowerCase()]??a)}
 
@@ -532,6 +533,7 @@ function drawer(){const o=S.open,c=o&&byId(o.cid,o.id),d=$('#dr');if(!c){d.class
    <div><label for="eT">Time</label><input id="eT" type="time" value="${esc(c.time||'')}" ${ro}></div></div>
   <label for="eA">Other preferred times</label><input id="eA" value="${esc(c.alts||'')}" ${ro}>
   <label for="eC">Discount code</label><input id="eC" value="${esc(c.code||'')}" ${ro}>
+   <label for="eAssign">Assignment — what this creator is asked to feature</label><textarea id="eAssign" ${ro}>${esc(c.assign||'')}</textarea>
   <label for="eL">Post link</label><input id="eL" value="${esc(c.post||'')}" placeholder="https://www.instagram.com/reel/…" ${ro}>
   <label for="eNo">Notes (details from the form, Tina's notes)</label><textarea id="eNo" ${ro}>${esc(c.notes||'')}</textarea>
   <div class="acts"><button class="pri" ${ro}>Save changes</button></div></form>
@@ -574,7 +576,7 @@ async function save(cid,id,patch,text){if(!db){toast('Not connected: changes are
   catch(e){if(e?.code==='invalid_argument'){S.write=false;toast('You have view-only access. Ask Tina to make you a Contributor.')}else toast('Could not save. Try again.');render();return false}}
 async function copy(t){if(/\{[^{}\n]{1,60}\}/.test(t))toast('Heads up: the message still has blanks in {brackets}.');
   try{await navigator.clipboard.writeText(t);if(!/\{[^{}\n]{1,60}\}/.test(t))toast('Copied. Paste it into the DM.')}catch{toast('Copy blocked: select the text and copy it by hand.')}}
-function formPatch(){const v=id=>$('#'+id).value.trim();return{name:v('eN'),followers:+v('eF').replace(/[^\d]/g,'')||0,party:v('eP'),stage:v('eS'),date:v('eD'),time:v('eT'),alts:v('eA'),code:v('eC'),post:v('eL'),notes:v('eNo')}}
+function formPatch(){const v=id=>$('#'+id).value.trim();return{name:v('eN'),followers:+v('eF').replace(/[^\d]/g,'')||0,party:v('eP'),stage:v('eS'),date:v('eD'),time:v('eT'),alts:v('eA'),code:v('eC'),post:v('eL'),notes:v('eNo'),assign:v('eAssign')}}
 async function act(a,cid,id,to){if(S.viewAs&&a!=='close'&&a!=='exitview'&&a!=='ntag'){if(a==='viewas'||a==='exitview');else{toast('Preview only: '+(S.names[S.viewAs]||'they')+' would see this. Nothing was saved.');return}}
   if(a==='viewas'){S.viewAs=id;S.realMe=S.me;S.me=id;S.owner=false;applyAccess();location.hash='';render();scrollTo(0,0);return}
   if(a==='exitview'){S.me=S.realMe;S.owner=true;S.viewAs=null;applyAccess();render();return}
