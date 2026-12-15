@@ -973,8 +973,8 @@ function renderStep4(){
     </div><div class="racts">${c.clientRowAt?'<span class="stg g">In the client sheet</span>':(c.sheetRequest?'<span class="stg">Adding to the client sheet…</span>':'<button class="pri" data-act="tosheet" data-id="'+esc(c.id)+'">Add to client sheet</button>')}<button data-act="copyrow" data-id="${esc(c.id)}">Copy row</button></div></div>`;
   };
   host.innerHTML = `
-    <div class="pagehead"><h2>Step 4: Bookings</h2>
-      <p>Form answers land here. Put them in the client sheet yourself, and mark progress there.</p></div>
+    <div class="pagehead"><h2>Answers</h2>
+      <p>Form answers land here. Press <b>Add to client sheet</b> — the row is written into the client's own sheet, in their columns.</p></div>
     <div class="box"><h3>Client sheet</h3>
       <p class="hint">This is the sheet the client reads. Add each creator to it, and change their status there.</p>
       ${links.client?`<p><a href="${esc(links.client)}" target="_blank" rel="noopener">Open the client sheet ↗</a></p>`:'<p class="stg">No client sheet linked for this campaign yet.</p>'}
