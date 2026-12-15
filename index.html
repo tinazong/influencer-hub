@@ -99,7 +99,7 @@ a{color:var(--flame)}
 @media(prefers-reduced-motion:reduce){aside,.toast{transition:none}}
 @media(max-width:860px){.grid2,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.wk{grid-template-columns:6em minmax(0,1fr) 4em}.f2{grid-template-columns:minmax(0,1fr)}}
-#mPick{display:none}.box:has(#tReplied){display:none}.ownerOnly{display:none}body.is-owner .ownerOnly{display:block}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}#mPick{display:none}.box:has(#tReplied){display:none}.ownerOnly{display:none}body.is-owner .ownerOnly{display:block}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}</style>
+#mPick{display:none}.box:has(#tReplied){display:none}.ownerOnly{display:none}body.is-owner .ownerOnly{display:block}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}#topGrid{display:none!important}#flagWrap{display:none!important}#mPick{display:none}.box:has(#tReplied){display:none}.ownerOnly{display:none}body.is-owner .ownerOnly{display:block}/* flagWrap on dark */.band.top #flagWrap .box{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#e9e1d8}.band.top #flagWrap h3{color:#f6f1ea}.band.top #flagWrap .hint{color:#b9b3a4}.band.top #flagWrap .row{border-color:rgba(255,255,255,.12)}.band.top #flagWrap b{color:#f6f1ea}</style>
 </head>
 <body>
 <header class="band top">
@@ -207,7 +207,8 @@ a{color:var(--flame)}
 <script src="adapter.js?v=ed5f5a5bbb"></script>
 <script>
 {
-const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],['invited','Invited'],['replied','Said yes'],['form_sent','Form link sent'],['booked','Form in'],['proposed','With the client'],['confirmed','Confirmed'],['confirmed','Confirmed'],['picked','Visited / picked up'],['draft','Draft in'],['posted','Posted'],['out','Not going ahead']];
+const SHOW_STEPS=[3,4];
+const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],['invited','Invited'],['replied','Said yes'],['form_sent','Form link sent'],['booked','Form in'],['proposed','With the client'],['confirmed','Confirmed'],['picked','Visited / picked up'],['draft','Draft in'],['posted','Posted'],['out','Not going ahead']];
 const KITS={requested:'requested, waiting for someone to build it',building:'being built',waiting_tina:'waiting for Tina',ready:'ready, waiting for Tina to publish',live:'live',update_requested:'change requested, waiting for someone to update it'};
 const SL=Object.fromEntries(STAGES),ORDER=STAGES.map(s=>s[0]);
 const STEPS=[['Brief','Client lead','Fill in and submit the brief, including every fact the messages need.'],
@@ -234,6 +235,11 @@ function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
   const _sf=(k.sendFrom&&(k.sendFrom.handle||k.sendFrom))||'';
    const _ph3=document.getElementById('ph3');
    if(_ph3){
+     if(!(signed(k,'factsOK')&&signed(k,'tplOK'))){
+       _ph3.innerHTML += S.owner
+         ? `<p class="stg" style="color:#b3261e">Not approved to send. <button type="button" class="pri" data-act="approveall">Approve to send</button> <span class="hint">One press replaces both sign-offs, for this stripped-down version. Logged.</span></p>`
+         : `<p class="stg" style="color:#b3261e">Waiting for Tina to approve this campaign to send.</p>`;
+     }
      const _q=(k.sendRequest&&k.sendRequest.at)?'':'';
      const _ready=CR().filter(c=>['to_invite','shortlist'].includes(c.stage)).length;
      _ph3.innerHTML+=`<p class="stg">${_sf?'Invites for this campaign are sent from <b>@'+esc(_sf)+'</b>':'<b>No sending account set</b> — add sendFrom before any invites go out'}</p>`;
@@ -340,7 +346,8 @@ function curStep(k,cr){const ks=(k.kit||{}).status;if(k.status==='done')return 6
   if(!cr.some(c=>!['out','shortlist','to_invite'].includes(c.stage)))return 3;if(openSlots(k,cr)>0)return 4;if(cr.some(c=>['approved','confirmed','picked','draft'].includes(c.stage)))return 5;return 6}
 function moreN(k,cr){return Math.min(50,Math.max(10,openSlots(k,cr)*10))}
 function renderSteps(){const k=C(),el=$('#stepBar');if(!k){el.hidden=true;return}const cr=S.cr[S.cur]||[],n=curStep(k,cr),vw=/^s\d$/.test(S.tab||'')?+S.tab.slice(1):0;
-  el.hidden=false;el.innerHTML=`<div class="steps">${STEPS.map(([t,w],i)=>`<button type="button" class="st ${i+1<n?'dn':i+1===n?'on':''} ${i+1===vw?'vw':''}" data-step="${i+1}"><b>${i+1}. ${esc(t)}</b><i>${esc(w)}</i></button>`).join('')}</div>
+  const _vis=S.showAll?STEPS.map((x,i)=>({x,i})):STEPS.map((x,i)=>({x,i})).filter(o=>SHOW_STEPS.includes(o.i+1));
+  el.hidden=false;el.innerHTML=`<div class="steps">${_vis.map(({x:[t,w],i})=>`<button type="button" class="st ${i+1<n?'dn':i+1===n?'on':''} ${i+1===vw?'vw':''}" data-step="${i+1}"><b>${S.showAll?i+1+'. ':''}${esc(t)}</b><i>${esc(w)}</i></button>`).join('')}<button type="button" class="st" id="moreSteps" style="flex:0 0 92px"><b>${S.showAll?'Fewer':'More…'}</b><i>${S.showAll?'':'brief · kit · posts'}</i></button></div>
   <div class="stepnow"><b>Now at step ${n}:</b> ${esc(STEPS[n-1][2])}${n===2&&vw!==2?' <button type="button" data-tabgo="s2">Go to kit & sign-off</button>':''}${S.owner&&n===2?' <button type="button" data-act="skipstep" title="Tina only: move on without the normal sign-offs (for testing or urgent cases). Logged.">'+(S.skipArm===S.cur?'Click again to skip (logged as your override)':'Skip this step (Tina)')+'</button>':''}</div>
   `}
 const LOCK=['approved','confirmed','picked','draft','posted'],LIVE=['booked','proposed',...LOCK];
@@ -408,7 +415,7 @@ function stats(cid){const k=C(cid),l=CR(cid),need=slotsOf(k).reduce((a,s)=>a+s.n
  return{need,lock,prop:n('proposed'),conf:confN,booked:n('booked'),replied:n('replied'),posted:n('posted'),
         short:n('shortlist')+n('to_invite'),inv:n('invited')+n('replied')+n('form_sent')+confN,total:l.length}}
 function renderHome(){
-  const ids=Object.keys(S.camps).filter(id=>!S.mine||S.camps[id].runBy===S.me).sort((a,b)=>(S.camps[a].status==='done')-(S.camps[b].status==='done')||(S.camps[b].at||0)-(S.camps[a].at||0));
+  const ids=Object.keys(S.camps).filter(id=>!id.startsWith('zz-')).filter(id=>!S.mine||S.camps[id].runBy===S.me).sort((a,b)=>(S.camps[a].status==='done')-(S.camps[b].status==='done')||(S.camps[b].at||0)-(S.camps[a].at||0));
   $('#camps').innerHTML=ids.length?ids.map(id=>{const k=S.camps[id],s=stats(id);const rf=[].concat(k.flags||[]).filter(f=>f.level!=='amber').length,tags=[rf&&`${rf} red flag${rf>1?'s':''}`,k.kit?.status&&k.kit.status!=='live'&&`Kit: ${KITS[k.kit.status]||k.kit.status}`,s.prop&&`${s.prop} with Tina`,s.conf&&`${s.conf} to confirm`,s.booked&&`${s.booked} forms to check`,s.replied&&`${s.replied} to send form`].filter(Boolean);
     return `<a class="camp ${k.status==='done'?'done':''}" href="#c-${esc(id)}"><h3>${esc(k.client)}</h3><small class="campname">${esc(k.name)}</small><small>Run by ${esc(k.runBy?who(k.runBy):'nobody yet')}${k.status==='done'?' · finished':''}</small><small class="nextstep">${(()=>{const n=nextOf(id);return n.who?('Next: '+esc(n.who)+' · '+esc(n.what)):('Next: '+esc(n.what))})()}</small><small>${s.inv||0} invited · ${(function(){try{return CR(id).filter(c=>c.form||c.stage==='booked').length}catch(e){return 0}})()} form answers · target ${s.need}</small><div class="tags">${tags.map(t=>`<span class="stg">${esc(t)}</span>`).join('')}</div></a>`}).join('')
     :`<p class="empty">${S.mine?'You are not running any campaigns yet.':S.owner?'No campaigns yet. Start one from a brief.':'No campaigns here yet. Start a new one with New campaign, or ask Tina to give you access to a client.'}</p>`;
@@ -536,7 +543,7 @@ function render(){const vb=$('#viewBar');if(vb){vb.hidden=!S.viewAs;vb.style.dis
   
   const h=(location.hash||'').slice(1),cid=h.startsWith('c-')?h.slice(2):null,v=cid&&S.camps[cid]?'camp':h==='new'?'new':h==='team'?'team':'home';
   if(v==='camp'&&cid!==S.cur)openCamp(cid);if(v!=='camp'&&S.cur)openCamp(null);
-  const k=C();$('#tabs').hidden=true;if(v==='camp'&&!S.tab)S.tab='s'+curStep(k,CR());$('#topGrid').hidden=!(v==='camp'&&(S.tab==='s4'||S.tab==='s5'||S.tab==='all'));var capCol=document.getElementById('weeks');if(capCol&&capCol.parentElement&&k)capCol.parentElement.hidden=!(Number(k.cap)>0);$('#flagWrap').hidden=!(v==='camp'&&[].concat(k.flags||[]).length);
+  const k=C();$('#tabs').hidden=true;if(v==='camp'&&!S.tab){const _n=curStep(k,CR());S.tab='s'+(SHOW_STEPS.includes(_n)?_n:(_n<=3?3:4))}if(v==='camp'&&/^s\d$/.test(S.tab||'')&&!SHOW_STEPS.includes(+S.tab.slice(1))&&!S.showAll){const _n2=curStep(k,CR());S.tab='s'+(_n2<=3?3:4)}$('#topGrid').hidden=!(v==='camp'&&(S.tab==='s4'||S.tab==='s5'||S.tab==='all'));var capCol=document.getElementById('weeks');if(capCol&&capCol.parentElement&&k)capCol.parentElement.hidden=!(Number(k.cap)>0);$('#flagWrap').hidden=!(v==='camp'&&[].concat(k.flags||[]).length);
   $('#crumb').innerHTML=v==='home'?'':'<a href="#campaigns">← All campaigns</a>';
   $('#title').textContent=v==='camp'?k.client+' · '+k.name:v==='new'?'New campaign':'Influencer hub';
   $('#sub').textContent=v==='camp'?[k.offer,k.location,k.cap?`Max ${k.cap} bookings a week`:''].filter(Boolean).join(' · '):v==='new'?'Fill in the brief form (or paste a brief you already have), check the brief and setup, then create. Then add the creators you invited.':'Every influencer campaign in one place. Staff run the campaigns; Tina approves every booking before it\'s confirmed.';
@@ -556,7 +563,7 @@ addEventListener('hashchange',()=>{if(location.hash==='#new')newForm();render();
 
 /* ---------- writes ---------- */
 async function save(cid,id,patch,text){if(!db){toast('Not connected: changes are not saved.');return false}
-  try{await db.doc(`campaigns/${cid}/creators/${id}`).update({...patch,at:Date.now(),by:S.me||''});
+  try{await db.doc(`campaigns/${cid}/creators/${id}`).update({...patch,updatedAt:Date.now(),by:S.me||''});
     if(text)await db.collection(`campaigns/${cid}/log`).add({h:id,text,by:S.me||'',at:Date.now()});return true}
   catch(e){if(e?.code==='invalid_argument'){S.write=false;toast('You have view-only access. Ask Tina to make you a Contributor.')}else toast('Could not save. Try again.');render();return false}}
 async function copy(t){if(/\{[^{}\n]{1,60}\}/.test(t))toast('Heads up: the message still has blanks in {brackets}.');
@@ -611,6 +618,10 @@ if(a==='sendnow'){const n=CR().filter(x=>['to_invite','shortlist'].includes(x.st
       if(st==='fixing'){const txt='Fix requested from the brief check:\n'+idx.map(i=>'- '+(rv[i].text||rv[i].item)).join('\n');const cr2=await db.collection(`campaigns/${cid}/changes`).add({text:txt.slice(0,4000),status:'open',source:'review',items:idx,by:S.me||'',at:Date.now()});
         await db.collection(`campaigns/${cid}/log`).add({h:'',text:`asked for a fix of ${idx.length} brief-check item${idx.length>1?'s':''}`,by:S.me||'',at:Date.now()});ping($('#rvBox'),`[Influencer Hub] New brief change request: campaigns/${cid}/changes/${cr2&&cr2.id||''}. Review it in the hub.`,cid);toast('Sent. Someone updates the brief, form and messages by hand.')}
       else toast('Marked not needed.')}catch{toast('Could not save.')}return}
+  if(a==='approveall'){if(!S.owner||!db||!k)return;const _ov={by:S.me||'',at:Date.now()};
+    try{await db.doc('campaigns/'+cid).update({factsOK:signed(k,'factsOK')?k.factsOK:_ov,tplOK:signed(k,'tplOK')?k.tplOK:_ov});
+      await db.collection(`campaigns/${cid}/log`).add({h:'',text:'approved to send (one press)',by:S.me||'',at:Date.now()});
+      toast('Approved to send.')}catch(e){toast('Could not approve.')}return}
   if(a==='kitprob'){if(!db||!k)return;const t=$('#kpT').value.trim();if(t.length<5){toast('Describe the problem first.');return}
     try{const r=await db.collection(`campaigns/${cid}/changes`).add({text:'Sign-up form / sheet: '+t.slice(0,3900),status:'open',source:'kit',by:S.me||'',at:Date.now()});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'reported a sign-up form / influencer sheet problem: '+t.slice(0,80),by:S.me||'',at:Date.now()});
       $('#kpT').value='';ping($('#kpBox'),`[Influencer Hub] Sign-up form / influencer sheet problem: campaigns/${cid}/changes/${r&&r.id||''}. Review it in the hub.`,cid);toast('Reported. It goes to Tina and is fixed by hand, not automatically.')}catch{toast('Could not save.')}return}
@@ -655,6 +666,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const hl=t.closest('a[href^="#"]');if(hl){e.preventDefault();location.hash=hl.getAttribute("href");return}
   const o=t.closest('[data-open]');if(o){S.open={cid:o.dataset.cid||S.cur,id:o.dataset.open};drawer();return}
   const tg=t.closest('[data-tabgo]');if(tg){e.preventDefault();S.tab=tg.dataset.tabgo;render();return}
+  if(t.id==='moreSteps'||t.closest('#moreSteps')){S.showAll=!S.showAll;render();return}
   const sp=t.closest('[data-step]');if(sp){S.tab='s'+sp.dataset.step;render();return}
   const b=t.closest('[data-act]');if(b){e.preventDefault();act(b.dataset.act,b.dataset.cid,b.dataset.id,b.dataset.to);return}
   const tb=t.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;render();return}
