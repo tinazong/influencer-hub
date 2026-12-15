@@ -192,7 +192,7 @@ a{color:var(--flame)}
     <div id="mStateH" hidden></div><div id="mState" hidden></div><button id="mApprove" hidden></button>
   </section>
   <section class="view" id="v-setup">
-    <form class="box" id="sForm"><h3>Brief and setup</h3><p class="hint" id="sRun"></p>
+    <form class="box" id="sForm"><h3>Brief, messages &amp; setup</h3><p class="hint" id="sRun"></p>
       <label for="sBriefT">Creator brief</label><textarea id="sBriefT" class="tall"></textarea>
       <div class="acts"><button type="button" data-copy="sBriefT">Copy brief</button><button type="button" id="sRewrite">Rewrite messages from brief</button><span class="hint" id="sRwStatus" style="margin:0"></span><a class="btn" id="sBriefLink" hidden>Open brief doc</a></div>
       <div id="sFields"></div>
@@ -233,7 +233,7 @@ function renderSignoff(){const k=C();if(!k)return;const g=signed(k,'kitOK'),f=si
     row(f&&k.factsOK,'1. Client lead: the information and messaging are correct',esc(amLead(k)?'You':L?who(L):'No client lead yet'),'',amLead(k)?((k.tpl&&(k.tpl.invite||'').trim())?'<button class="okb" data-act="factsok">Everything is correct: sign off</button>':'<span class="stg">Waiting for the messages to be written</span>'):'<span class="stg">Waiting</span>','')+
     row(m&&k.tplOK,'2. Tina: the messages are OK to send','Tina','',!f?'<span class="stg">After the client lead</span>':S.owner?'<button class="okb" data-act="tplok">OK to send: sign off</button>':'<span class="stg">Waiting</span>','')}
 function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
-  STEPS.forEach(([t,w,d],i)=>{const h=$('#ph'+(i+1));if(h)h.innerHTML=`<h2>Step ${i+1}: ${esc(t)}</h2><p>${esc(stepWho(k,i+1))} · ${esc(d)}${i+1<n?' · ✓ done':i+1>n?' · not reached yet':' · we are here'}</p>${i+1===4?`<p class="lab" style="margin-top:8px">${cr.filter(c=>['confirmed','picked','draft','posted'].includes(c.stage)).length} of ${slotTotal(k)} slots confirmed</p>`:''}`});
+  STEPS.forEach(([t,w,d],i)=>{const h=$('#ph'+(i+1));if(h)h.innerHTML=`<h2>Step ${i+1}: ${esc(t)}</h2><p>${esc(stepWho(k,i+1))} · ${esc(d)}${i+1<n?' · ✓ done':i+1>n?' · not reached yet':' · we are here'}</p>${i+1===4?`<p class="lab" style="margin-top:8px">${cr.filter(c=>['confirmed','picked','draft','posted'].includes(c.stage)).length} of ${slotTotal(k)} slots confirmed</p>`:''}${(i+1===1||i+1===2)?'<p style="margin:8px 0 0"><button type="button" data-tabgo="setup">Edit the brief, messages &amp; setup</button></p>':''}`});
   const _sf=(k.sendFrom&&(k.sendFrom.handle||k.sendFrom))||'';
    const _ph3=document.getElementById('ph3');
    if(_ph3){
