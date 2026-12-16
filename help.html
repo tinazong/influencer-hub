@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Influencer Hub — help</title>
+<style>
+  :root{--bg:#f4efe9;--card:#fffdf9;--ink:#1d1a16;--mute:#6b6358;--line:#e3d9cc;--flame:#d94a1e;--okb:#eaf4ea;--ok:#2e7d32}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.55;font-size:16px}
+  header{background:#1c1916;color:#f6f1ea;padding:34px 22px 30px}
+  .wrap{max-width:900px;margin:0 auto}
+  header .crumb{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9b3a4}
+  header h1{font-family:Georgia,"Times New Roman",serif;font-size:34px;margin:6px 0 8px;line-height:1.15}
+  header p{color:#cfc8bb;margin:0;max-width:620px}
+  header a.go{display:inline-block;background:var(--flame);color:#fff;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:999px;margin-top:16px}
+  main{padding:26px 22px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+  .one-rule{border-left:4px solid var(--flame);background:#fff7f2}
+  .one-rule b{font-size:18px}
+  h2{font-size:20px;margin:34px 0 4px;letter-spacing:-.01em}
+  h3{font-size:15px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}
+  .stage .head{background:#1c1916;color:#f6f1ea;padding:10px 18px;font-weight:800;display:flex;gap:10px;align-items:baseline}
+  .stage .head span.num{color:#e9a185;font-size:13px;font-weight:700;letter-spacing:.08em}
+  .stage .body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .role{padding:14px 18px;border-right:1px solid var(--line)}
+  .role:last-child{border-right:0}
+  .role .who{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+  .role.lead .who{color:var(--flame)}
+  .role.mgr .who{color:#245c3a}
+  .role.none{color:var(--mute)}
+  ol,ul{margin:6px 0;padding-left:20px}
+  li{margin:4px 0}
+  code{background:#efe7dc;border-radius:4px;padding:1px 6px;font-size:14px}
+  .email{background:#1c1916;color:#f6f1ea;border-radius:10px;padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;white-space:pre-wrap;overflow:auto}
+  .never li{color:#8a1f0d}
+  footer{color:var(--mute);font-size:13px;padding:0 22px 50px;text-align:center}
+  @media(max-width:700px){.stage .body{grid-template-columns:1fr}.role{border-right:0;border-bottom:1px solid var(--line)}.role:last-child{border-bottom:0}header h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="crumb">Influencer hub · help</div>
+    <h1>Who does what, stage by stage</h1>
+    <p>Two people run a campaign: the <b>client lead</b> (who has the brief) and the <b>influencer manager</b> (who runs it day to day). Tina covers settings, approvals that need a look, and anything stuck.</p>
+    <a class="go" href="./">Open the hub →</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="card one-rule">
+    <b>You'll get an email when it's your turn.</b>
+    <p style="margin:8px 0 0">Subject: <code>Influencer Hub — your turn: &lt;client&gt; · &lt;campaign&gt;</code> — with the one thing to do. Check your email: if it isn't done, the campaign stays on hold, and Tina is told after a day.</p>
+    <p style="margin:8px 0 0">The home page also says <b>“Next step: &lt;name&gt; — &lt;what&gt;”</b> on every campaign. If it is your name, that is your job.</p>
+  </div>
+
+  <h2>The six stages</h2>
+
+  <div class="stage">
+    <div class="head"><span class="num">STAGE 1</span> Brief</div>
+    <div class="body">
+      <div class="role lead"><div class="who">Client lead</div>Fill in or paste the brief → <b>Submit brief and request kit</b>. Check “Things to fix in the brief” and fix them.</div>
+      <div class="role mgr none"><div class="who">Influencer manager</div>Nothing yet. The AI writes the three messages and the creator search starts by itself.</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="head"><span class="num">STAGE 2</span> Setup &amp; sign-off</div>
+    <div class="body">
+      <div class="role lead"><div class="who">Client lead</div>Read the three messages on Step 2 → <b>Sign off: the messages are correct</b>. One button.</div>
+      <div class="role mgr"><div class="who">Influencer manager</div>
+        <ol>
+          <li>Read / tidy the messages — <i>Edit the brief, messages &amp; setup</i> → <b>Rewrite messages from brief</b> → <b>Save setup</b>.</li>
+          <li><b>Build the sign-up form</b> — one button, about a minute.</li>
+          <li><b>Put the client sheet in</b> — <i>Set up this campaign (links + sending account)</i> → <b>Client sheet URL</b> → paste the link of the spreadsheet the client reads → <b>Save links &amp; sender</b>. No tab for this month? Duplicate last month’s tab, rename it (e.g. <i>Dec</i>), clear the old rows, keep the header.</li>
+          <li><b>Publish the kit — mark it live.</b></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="head"><span class="num">STAGE 3</span> Invites</div>
+    <div class="body">
+      <div class="role lead none"><div class="who">Client lead</div>Nothing.</div>
+      <div class="role mgr"><div class="who">Influencer manager</div>
+        Check <b>Approved: send invite</b> (who the Send button will message — <b>Remove</b> anyone wrong) → <b>Send N invites now</b>. Need more? <b>Request more creators</b>.<br>
+        Creators found by the search are approved automatically unless on the blocklist or clearly not a creator — those wait in <b>Shortlisted</b> for Tina.</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="head"><span class="num">STAGE 4</span> Answers</div>
+    <div class="body">
+      <div class="role lead none"><div class="who">Client lead</div>Nothing.</div>
+      <div class="role mgr"><div class="who">Influencer manager</div>
+        An answer arrives by itself → read it → <b>Add to client sheet</b>. The hub writes the row into the client sheet you linked in Stage 2; the button then says “In the client sheet”.</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="head"><span class="num">STAGE 5</span> Visits &amp; posts</div>
+    <div class="body">
+      <div class="role lead none"><div class="who">Client lead</div>Nothing.</div>
+      <div class="role mgr"><div class="who">Influencer manager</div>
+        When they post → press <b>Paste link</b> (or <b>Use this link</b>). Anything 7+ days after a visit with no link shows as overdue.</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="head"><span class="num">STAGE 6</span> Wrap-up</div>
+    <div class="body">
+      <div class="role lead none"><div class="who">Client lead</div>Nothing.</div>
+      <div class="role mgr"><div class="who">Influencer manager</div>
+        <b>Mark campaign finished.</b></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:26px">
+    <h3>The short version</h3>
+    <p style="margin:0"><b>Client lead:</b> the brief, then sign the messages. Two things.<br>
+    <b>Influencer manager:</b> messages → build the form → client sheet link → publish → send → add answers to the client sheet → post links → finish.<br>
+    <b>Tina:</b> settings, shortlist approvals, unblocking.</p>
+  </div>
+
+  <h2>What the email looks like</h2>
+  <div class="email">Subject: Influencer Hub — your turn: Lulu Dessert · Summer Bingsu
+
+Hi Emily,
+
+It's your step on Lulu Dessert — Summer Bingsu:
+
+    check the messages, then sign off
+
+Open the hub: https://tinazong.github.io/influencer-hub/#c-lulu-dessert-summer-bingsu
+
+If someone has already done it, ignore this email. This reminder repeats once a day while it is waiting.
+
+— the hub</div>
+
+  <h2>When you are stuck</h2>
+  <div class="card">
+    <ul>
+      <li>A button says <b>Waiting</b> → it is someone else’s turn; the <b>Next step</b> line says who.</li>
+      <li>A fact is missing → the sign-off button isn’t shown; the page names the fact and where to fill it (<i>Edit the brief, messages &amp; setup</i> → <i>Facts needed before confirming</i> → <i>Save setup</i>).</li>
+      <li>A send failed → open the creator (click them) and read the message at the top.</li>
+      <li>Report / request boxes are drop-downs — click the title to open.</li>
+      <li>Anything else: ask Tina, or <b>Request a change to the brief</b> on Step 1.</li>
+      <li>Invites, form building and answer reading run on Tina’s Mac — it needs to be on.</li>
+    </ul>
+  </div>
+
+  <h2>Never</h2>
+  <div class="card never">
+    <ul>
+      <li>Invite <b>@c1ndyxie</b> (any campaign) — or the do-not-retry list: @kelly.jelly.adventures, @natsfoodgallery, @sydney.keeps.</li>
+      <li>Invite a halal creator to a pork or alcohol venue.</li>
+      <li>Reuse last campaign’s form or responses sheet.</li>
+    </ul>
+  </div>
+
+</main>
+<footer>Influencer hub — internal help page. Last updated 16 Dec 2026.</footer>
+</body>
+</html>
