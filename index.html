@@ -154,7 +154,7 @@ a{color:var(--flame)}
       <div class="acts"><button class="pri">Submit brief and request kit</button><a class="btn" href="#campaigns">Cancel</a></div></form>
   </section>
   <section class="view" id="v-today">
-    <div class="box" id="soBox" hidden style="border-color:var(--flame)"><h3>Sign-off</h3><p class="hint">Both are needed before any message is used, and again after a change. One sign-off covers the brief facts and the messages, and it is needed again after any change. Messages stay greyed out until then. Nothing is sent from here.</p><div id="soCards"></div></div>
+    <div class="box" id="soBox" hidden style="border-color:var(--flame)"><h3>Sign-off</h3><p class="hint">Both are needed before any message is used, and again after a change. One sign-off from the client lead: the messages are correct. It is needed again after any change. Messages stay greyed out until then. Nothing is sent from here.</p><div id="soCards"></div></div>
     <details class="box" id="flagBox" hidden style="border-color:var(--flame)"><summary><b>Red flags</b></summary><div id="tFlags"></div></details>
     <details class="box" hidden><summary><b>What counts as a red flag</b></summary><ul class="rules" style="margin-top:10px">
       <li>A booking confirmed without Tina's recorded approval.</li><li>More approved bookings in a week than the cap, or more of a creator type than the brief asks for.</li>
@@ -199,7 +199,7 @@ a{color:var(--flame)}
       <div id="sFields"></div>
       <div class="acts"><button class="pri">Save setup</button><button type="button" data-act="status" id="sStatus">Mark campaign finished</button></div></form>
     <div class="box" id="rvBox" hidden style="border-color:var(--wa)"><h3>Things to fix in the brief</h3><p class="hint"><b>Must fix</b> = creators would get wrong or missing information, or we'd say something we can't back up. <b>Nice to have</b> = would make the campaign better. These are suggestions only: nothing changes by itself. If you agree, update it yourself (brief, form or messages) and press <b>Updated</b>; otherwise press <b>Dismiss</b>. Items marked "Tina decided" are already settled.</p><div id="rvList"></div></div>
-    <form class="box" id="chF"><details><summary style="cursor:pointer"><b style="font-size:16px">Request a change to the brief</b></summary><p class="hint">Every brief change goes through here, not by chat, so the sign-up form, influencer sheet and messages are updated together and there's a record. Someone updates the kit by hand, not automatically. Then the client lead signs off the information and the messages again if they changed.</p><textarea id="chT" placeholder="What changed, who asked for it, and from when it applies"></textarea><div class="acts"><button class="pri">Submit change</button></div><div id="chList" style="margin-top:10px"></div></details></form>
+    <form class="box" id="chF"><details><summary style="cursor:pointer"><b style="font-size:16px">Request a change to the brief</b></summary><p class="hint">Every brief change goes through here, not by chat, so the sign-up form, influencer sheet and messages are updated together and there's a record. Someone updates the kit by hand, not automatically. Then the client lead signs off the messages again if they changed.</p><textarea id="chT" placeholder="What changed, who asked for it, and from when it applies"></textarea><div class="acts"><button class="pri">Submit change</button></div><div id="chList" style="margin-top:10px"></div></details></form>
     <details class="box"><summary><b>Brief form answers</b></summary><div class="tpl" id="sIntake" style="margin-top:10px"></div></details>
   </section>
 </main>
@@ -215,7 +215,7 @@ const STAGES=[['shortlist','Shortlisted'],['to_invite','Approved: send invite'],
 const KITS={requested:'requested, waiting for someone to build it',building:'being built',waiting_tina:'waiting',ready:'ready to publish',live:'live',update_requested:'change requested, waiting for someone to update it'};
 const SL=Object.fromEntries(STAGES),ORDER=STAGES.map(s=>s[0]);
 const STEPS=[['Brief','Client lead','Fill in and submit the brief, including every fact the messages need.'],
- ['Kit & sign-off','Client lead','The sign-up form and messages have to exist first. Then the client lead signs off once, at the top of this page: the brief facts and the messages are correct and OK to send. Messages stay greyed out until then.'],
+ ['Kit & sign-off','Client lead','The sign-up form and messages have to exist first. Then the client lead signs off once, at the top of this page: the messages are correct and OK to send. Messages stay greyed out until then.'],
  ['Invites','Sent for you','Press Request more creators if you want more.'],['Answers','Influencer manager','Form answers. Copy the row into the client sheet.'],
  ['Visits & posts','Influencer manager','Confirms, checks visits, drafts and posts.'],['Wrap-up','Influencer manager','Marks the campaign finished; Someone writes the summary.']];
 const BOOKED=['approved','confirmed','picked','draft','posted'];
@@ -224,18 +224,17 @@ const amLead=k=>!!S.me&&leadOf(k)===S.me;
 const mgrOf=k=>k.manager||k.runBy||'';
 const amMgr=k=>!!S.me&&mgrOf(k)===S.me;
 const signed=(k,f)=>!!(k[f]&&k[f].at);
-function renderSignoff(){const k=C();if(!k)return;const g=signed(k,'kitOK'),f=signed(k,'factsOK'),m=signed(k,'tplOK'),L=leadOf(k),M=mgrOf(k);
+function renderSignoff(){const k=C();if(!k)return;const g=signed(k,'kitOK'),f=signed(k,'factsOK'),m=signed(k,'tplOK'),L=leadOf(k),M=mgrOf(k);const missingFacts=(k.facts||[]).filter(x=>!(x.v||'').trim()).length;
   $('#soBox').hidden=false;
   const li=(a,b)=>b?`<li><b>${esc(a)}:</b> ${esc(b)}</li>`:'';
   const info=[li('Offer',k.offer),li('Location',k.location),li('Deliverables',(k.deliverables||[]).join('; ')),li('Post within',k.postDays?k.postDays+' days of the visit':''),li('Creators',(k.slots||[]).map(x=>x.n+' × '+x.label).join(', ')),
     ...(k.facts||[]).map(x=>`<li><b>${esc(x.label)}:</b> ${x.v?esc(x.v):'<span style="color:var(--flame)">missing</span>'}</li>`)].join('');
   const row=(ok,title,whoTxt,detail,btn,extra)=>`<div class="row" style="${ok?'background:var(--okb)':''}"><div class="m"><b>${title}</b><div>${whoTxt}${ok?` · ✓ signed off by ${esc(who(ok.by))} ${esc(ago(ok.at))}`:''}</div>${detail||''}</div>${ok?'<span class="stg g">Done</span>':btn}${extra||''}</div>`;
   $('#soCards').innerHTML=
-    row(f&&m,'Client lead: the information and the messages are correct',esc(amLead(k)?'You':L?who(L):'No client lead yet'),
-      `<div class="hint" style="margin-top:6px">By signing off${L?' as '+esc(who(L)):''} you confirm:</div>`+
-      `<ul class="rules" style="margin:6px 0 0">${info}</ul>`+
-      `<div class="hint" style="margin-top:6px">…and that the invite, the form-link reply and the booking confirmation are correct and OK to send as written. If anything changes, it comes back for a new sign-off.</div>`,
-      amLead(k)?((k.tpl&&(k.tpl.invite||'').trim())?'<button class="okb" data-act="factsok">Sign off: the information and messages are correct</button>':'<span class="stg">Waiting for the messages to be written</span>'):'<span class="stg">Waiting</span>','')}
+    row(f&&m,'Client lead: the messages are correct',esc(amLead(k)?'You':L?who(L):'No client lead yet'),
+      `<div class="hint" style="margin-top:6px">By signing off${L?' as '+esc(who(L)):''} you confirm that the invite, the form-link reply and the booking confirmation are correct and can be sent as written. If anything changes, it comes back for a new sign-off.</div>`+
+      (missingFacts?`<div class="hint" style="color:var(--flame)">${missingFacts} fact${missingFacts>1?'s':' '} the messages need ${missingFacts>1?'are':'is'} still missing — fill ${missingFacts>1?'them':'it'} in before signing off.</div>`:''),
+      amLead(k)?((k.tpl&&(k.tpl.invite||'').trim())?(missingFacts?'<span class="stg">Fill the missing facts first</span>':'<button class="okb" data-act="factsok">Sign off: the messages are correct</button>'):'<span class="stg">Waiting for the messages to be written</span>'):'<span class="stg">Waiting</span>','')}
 function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
   STEPS.forEach(([t,w,d],i)=>{const h=$('#ph'+(i+1));if(h)h.innerHTML=`<h2>Step ${i+1}: ${esc(t)}</h2><p>${esc(stepWho(k,i+1))} · ${esc(d)}${i+1<n?' · ✓ done':i+1>n?' · not reached yet':' · we are here'}</p>${i+1===4?`<p class="lab" style="margin-top:8px">${cr.filter(c=>['confirmed','picked','draft','posted'].includes(c.stage)).length} of ${slotTotal(k)} slots confirmed</p>`:''}${(i+1===1||i+1===2)?'<p style="margin:8px 0 0"><button type="button" data-tabgo="setup">Edit the brief, messages &amp; setup</button></p>':''}`});
   const _sf=(k.sendFrom&&(k.sendFrom.handle||k.sendFrom))||'';
@@ -655,7 +654,7 @@ if(a==='sendnow'){const n=CR().filter(x=>['to_invite','shortlist'].includes(x.st
     try{await db.doc('campaigns/'+cid).update({facts:f,factsOK:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:`filled in ${f[i].label}: ${v.slice(0,60)}`,by:S.me||'',at:Date.now()});toast('Saved. The client lead signs off again.')}catch{toast('Could not save.')}return}
   if(a==='kitok'){if(!db||!k||!amMgr(k))return;try{await db.doc('campaigns/'+cid).update({kitOK:{by:S.me||'',at:Date.now()}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'signed off: the sign-up form and influencer sheet are ready',by:S.me||'',at:Date.now()});toast('Signed off.');render()}catch{toast('Could not save.')}return}
   if(a==='mkmgr'){if(!db||!k)return;try{await db.doc('campaigns/'+cid).update({manager:S.me||'',kitOK:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'is now the influencer manager',by:S.me||'',at:Date.now()});toast("You're the influencer manager now.")}catch{toast('Could not save.')}return}
-  if(a==='factsok'){if(!db||!k||!amLead(k))return;try{const t=Date.now();await db.doc('campaigns/'+cid).update({factsOK:{by:S.me||'',at:t},tplOK:{by:S.me||'',at:t}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'signed off: the information and the messages are correct',by:S.me||'',at:t});toast('Signed off.');render()}catch{toast('Could not save.')}return}
+  if(a==='factsok'){if(!db||!k||!amLead(k))return;try{const t=Date.now();await db.doc('campaigns/'+cid).update({factsOK:{by:S.me||'',at:t},tplOK:{by:S.me||'',at:t}});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'signed off: the messages are correct',by:S.me||'',at:t});toast('Signed off.');render()}catch{toast('Could not save.')}return}
   if(a==='mklead'){if(!db||!k)return;try{await db.doc('campaigns/'+cid).update({lead:S.me||'',factsOK:null});await db.collection(`campaigns/${cid}/log`).add({h:'',text:'is now the client lead',by:S.me||'',at:Date.now()});toast("You're the client lead now.")}catch{toast('Could not save.')}return}
   if(a==='morereq'){
   const el=document.getElementById('miWhy2');
@@ -927,7 +926,7 @@ function nextOf(id){
   const links=k.links||{};
   const hasTpl=!!(k.tpl&&(k.tpl.invite||'').trim());
   if(!hasTpl) return {who:nm(k.runBy), what:'write the messages (Edit the brief, messages & setup → Rewrite messages from brief)'};
-  if(!k.factsOK||!k.tplOK) return {who:nm(k.lead), what:'check the brief and the messages, then sign off'};
+  if(!k.factsOK||!k.tplOK) return {who:nm(k.lead), what:'check the messages, then sign off'};
   if(!links.form) return {who:nm(k.runBy), what:'make the sign-up form and paste its link'};
   if(!links.tracker && !k.formAuto) return {who:nm(k.runBy), what:'link the responses sheet'};
   if(ks==='update_requested') return {who:nm(k.runBy), what:'update the kit for the change request, then '+nm(k.lead)+' signs'};
