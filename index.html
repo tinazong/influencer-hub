@@ -224,7 +224,7 @@ const amLead=k=>!!S.me&&leadOf(k)===S.me;
 const mgrOf=k=>k.manager||k.runBy||'';
 const amMgr=k=>!!S.me&&mgrOf(k)===S.me;
 const signed=(k,f)=>!!(k[f]&&k[f].at);
-function renderSignoff(){const k=C();if(!k)return;const g=signed(k,'kitOK'),f=signed(k,'factsOK'),m=signed(k,'tplOK'),L=leadOf(k),M=mgrOf(k);const missingFacts=(k.facts||[]).filter(x=>!(x.v||'').trim()).length;
+function renderSignoff(){const k=C();if(!k)return;const g=signed(k,'kitOK'),f=signed(k,'factsOK'),m=signed(k,'tplOK'),L=leadOf(k),M=mgrOf(k);const missingList=(k.facts||[]).filter(x=>!(x.v||'').trim()).map(x=>x.label||'a fact');const missingFacts=missingList.length;
   $('#soBox').hidden=false;
   const li=(a,b)=>b?`<li><b>${esc(a)}:</b> ${esc(b)}</li>`:'';
   const info=[li('Offer',k.offer),li('Location',k.location),li('Deliverables',(k.deliverables||[]).join('; ')),li('Post within',k.postDays?k.postDays+' days of the visit':''),li('Creators',(k.slots||[]).map(x=>x.n+' × '+x.label).join(', ')),
@@ -233,8 +233,8 @@ function renderSignoff(){const k=C();if(!k)return;const g=signed(k,'kitOK'),f=si
   $('#soCards').innerHTML=
     row(f&&m,'Client lead: the messages are correct',esc(amLead(k)?'You':L?who(L):'No client lead yet'),
       `<div class="hint" style="margin-top:6px">By signing off${L?' as '+esc(who(L)):''} you confirm that the invite, the form-link reply and the booking confirmation are correct and can be sent as written. If anything changes, it comes back for a new sign-off.</div>`+
-      (missingFacts?`<div class="hint" style="color:var(--flame)">${missingFacts} fact${missingFacts>1?'s':' '} the messages need ${missingFacts>1?'are':'is'} still missing — fill ${missingFacts>1?'them':'it'} in before signing off.</div>`:''),
-      amLead(k)?((k.tpl&&(k.tpl.invite||'').trim())?(missingFacts?'<span class="stg">Fill the missing facts first</span>':'<button class="okb" data-act="factsok">Sign off: the messages are correct</button>'):'<span class="stg">Waiting for the messages to be written</span>'):'<span class="stg">Waiting</span>','')}
+      (missingFacts?`<div class="hint" style="color:var(--flame)">The messages still need: <b>${esc(missingList.join(', '))}</b>.<br>Fill ${missingFacts>1?'them':'it'} in with <b>“Edit the brief, messages &amp; setup”</b> (above) → <b>Facts needed before confirming</b> → <b>Save setup</b>. The sign-off button appears here once ${missingFacts>1?'they are':'it is'} filled in.</div>`:''),
+      amLead(k)?((k.tpl&&(k.tpl.invite||'').trim())?(missingFacts?'<span class="stg">Waiting for: '+esc(missingList.join(', '))+'</span>':'<button class="okb" data-act="factsok">Sign off: the messages are correct</button>'):'<span class="stg">Waiting for the messages to be written</span>'):'<span class="stg">Waiting</span>','')}
 function renderPages(){const k=C();if(!k)return;const cr=CR(),n=curStep(k,cr);
   STEPS.forEach(([t,w,d],i)=>{const h=$('#ph'+(i+1));if(h)h.innerHTML=`<h2>Step ${i+1}: ${esc(t)}</h2><p>${esc(stepWho(k,i+1))} · ${esc(d)}${i+1<n?' · ✓ done':i+1>n?' · not reached yet':' · we are here'}</p>${i+1===4?`<p class="lab" style="margin-top:8px">${cr.filter(c=>['confirmed','picked','draft','posted'].includes(c.stage)).length} of ${slotTotal(k)} slots confirmed</p>`:''}${(i+1===1||i+1===2)?'<p style="margin:8px 0 0"><button type="button" data-tabgo="setup">Edit the brief, messages &amp; setup</button></p>':''}`});
   const _sf=(k.sendFrom&&(k.sendFrom.handle||k.sendFrom))||'';
