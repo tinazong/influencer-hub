@@ -165,7 +165,8 @@ a{color:var(--flame)}
       <li>A brief change request open over 24 hours.</li><li>A booked time that isn't one of the creator's form choices.</li></ul></details>
     <div class="cols">
       <div>
-        <div class="box ownerOnly"><h3>Shortlisted</h3><p class="hint">Creators the AI found or staff added. Only Tina can approve; approved creators move to "Invites to send".</p><div id="tShortAll"></div><div id="tShort"></div></div>
+        <div class="box ownerOnly"><h3>Shortlisted</h3><p class="hint">Creators the AI found or staff added. Only Tina can approve; approved creators move to "Approved: send invite".</p><div id="tShortAll"></div><div id="tShort"></div></div>
+        <div class="box"><h3>Approved: send invite</h3><p class="hint">These are the creators the <b>Send</b> button will message. Remove one to take them out.</p><div id="tToSend"></div></div>
          <div class="box"><h3>Invites sent</h3><p class="hint">Creators the invitation has gone to. Their replies are handled in Instagram, not here.</p><div id="tToInv"></div></div>
         <div class="box"><h3>With the client</h3><p class="hint">Sent to the client. Waiting on their answer.</p><div id="tTina"></div></div>
         <div class="box"><h3>Confirmed</h3><p class="hint">The client said yes. Copy the row for the sheet, or send the confirmation.</p><div id="tConf"></div></div>
@@ -338,7 +339,7 @@ function layoutSteps(){const mv=(to,el)=>{if(el)$('#'+to).appendChild(el)},bx=id
   for(let n=2;n<=6;n++){const host=$('#v-s'+n);if(!host||$('#rvBox'+n))continue;const d=document.createElement('div');d.className='box';d.id='rvBox'+n;d.hidden=true;d.style.borderColor='var(--wa)';d.innerHTML=`<h3>Suggestions for this step</h3><p class="hint">Suggestions only: nothing changes by itself. If you agree, make the change yourself and press <b>Updated</b>; otherwise press <b>Dismiss</b>.</p><div id="rvList${n}"></div>`;host.insertBefore(d,host.children[1]||null)}mv('v-s1',$('#chF'));mv('v-s1',$('#sIntake')&&$('#sIntake').closest('details'));
   [...$('#v-messages').children].forEach(e=>mv('v-s2',e));
   $('#ph2').after($('#soBox'));const kp=$('#kpBox');kp.classList.remove('box');kp.style.cssText='border-top:1px solid var(--line);margin-top:14px;padding-top:12px';kp.querySelector('h3').outerHTML='<h4 style="margin:0 0 4px">Report a problem with the sign-up form or influencer sheet</h4>';$('#s2Box').appendChild(kp);
-  const s4=$('#s4More');mv('v-s3',bx('tShort'));mv('v-s3',bx('tToInv'));mv('v-s3',s4);mv('v-s3',$('#addF'));
+  const s4=$('#s4More');mv('v-s3',bx('tShort'));mv('v-s3',bx('tToSend'));mv('v-s3',bx('tToInv'));mv('v-s3',s4);mv('v-s3',$('#addF'));
   ['tReplied','tBooked','tTina','tConf'].forEach(i=>mv('v-s4',bx(i)));
   /* step 5 is drawn by renderStep5() */
   mv('v-all',$('#v-pipeline .tools'));mv('v-all',$('#board'));
@@ -460,6 +461,7 @@ function renderToday(){const k=C();if(!k)return;
   const open=c=>`<button data-open="${esc(c.id)}">Open</button>`,I=c=>`data-id="${esc(c.id)}"`;
   const shl=st('shortlist');$('#tShortAll').innerHTML=S.write&&shl.length>1?`<div class="acts" style="margin-bottom:8px"><button class="okb" data-act="okall">Approve all ${shl.length}${S.okAll?': click again to confirm':''}</button></div>`:'';
   $('#tShort').innerHTML=rows(shl,c=>S.write?`<button class="okb" data-act="mv" data-to="to_invite" ${I(c)}>Approve</button><button data-act="mv" data-to="out" ${I(c)}>No</button>${open(c)}`:`<span class="stg">Not approved</span>${open(c)}`,(k.inviteReq&&['open','working','with_codex'].includes(k.inviteReq.status))?'The shortlist is being built. It appears here within about an hour (8am–10pm).':'No one shortlisted.');
+  ($('#tToSend')||{}).innerHTML=rows(st('to_invite'),c=>S.write?`<button data-act="mv" data-to="out" ${I(c)}>Remove</button>${open(c)}`:'',"No one approved to send yet.");
   (()=>{const l=st('invited').sort((a,b)=>((b.sentAt||0)-(a.sentAt||0)));$('#tToInv').innerHTML=(l.length>25?'<p class="hint">'+l.length+' invitations sent — showing the 25 most recent.</p>':'')+rows(l.slice(0,25),c=>'',"No invitations sent yet.")})();
   ($('#tTina')||{}).innerHTML=rows(st('proposed'),c=>`<button class="okb" data-act="confirmbk" data-id="${esc(c.id)}">Confirmed</button><button data-act="mv" data-to="out" ${I(c)}>Rejected</button><button data-act="needschange" data-id="${esc(c.id)}">Needs changes</button><button data-act="mv" data-to="booked" ${I(c)}>Move back</button>`,'Nothing with the client.');
   ($('#tConf')||{}).innerHTML=rows(st('confirmed'),c=>`<button type="button" data-act="copysheet" data-id="${esc(c.id)}">Copy for sheet</button><button class="pri" data-act="copyconf" ${I(c)}>Copy confirmation</button><button data-act="reopen" data-id="${esc(c.id)}">Reopen</button>${!c.date?'<span class="warn" style="margin-left:8px">no date captured — fill it before sending the confirmation</span>':''}`,'Nothing confirmed yet.');
