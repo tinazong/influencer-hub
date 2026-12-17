@@ -928,10 +928,10 @@ function nextOf(id){
   const links=k.links||{};
   const hasTpl=!!(k.tpl&&(k.tpl.invite||'').trim());
   if(!hasTpl) return {who:nm(k.runBy), what:'write the messages (Edit the brief, messages & setup → Rewrite messages from brief)'};
+  if(ks==='update_requested') return {who:nm(k.runBy), what:'update the messages for the change request, then '+nm(k.lead)+' signs'};
   if(!k.factsOK||!k.tplOK) return {who:nm(k.lead), what:'check the messages, then sign off'};
   if(!links.form) return {who:nm(k.runBy), what:'make the sign-up form and paste its link'};
   if(!links.tracker && !k.formAuto) return {who:nm(k.runBy), what:'link the responses sheet'};
-  if(ks==='update_requested') return {who:nm(k.runBy), what:'update the kit for the change request, then '+nm(k.lead)+' signs'};
   if(ks!=='live') return {who:nm(k.runBy), what:'publish the kit — mark it live'};
   if(s.booked) return {who:nm(k.runBy), what:'put '+s.booked+' form answer'+(s.booked>1?'s':'')+' in the client sheet'};
   if(s.replied) return {who:nm(k.runBy), what:'send the form link to '+s.replied+' creator'+(s.replied>1?'s':'')};
