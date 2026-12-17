@@ -1090,12 +1090,14 @@ function renderStep4(){
       const need=(k.slots||[]).reduce((a,x)=>a+(+x.n||0),0);
       const conf=cr.filter(c=>['confirmed','picked','draft','posted'].includes(c.stage)).length;
       const others=cr.filter(c=>['booked','proposed'].includes(c.stage));
-      if(!(need&&conf>=need&&others.length)) return '';
-      if(k.rejectRequest&&k.rejectRequest.at) return `<div class="box"><h3>Slots are full</h3><p class="stg">Sending the polite no to ${others.length} creator${others.length>1?'s':''}…</p></div>`;
+      const back=cr.filter(c=>c.stage==='out'&&c.rejectAt).sort((a,b)=>(b.rejectAt||0)-(a.rejectAt||0));
+      const bbox=back.length?`<div class="box"><h3>Backups — polite no sent (${back.length})</h3><p class="hint">If a slot opens, message them again yourself.</p><p>${back.map(c=>esc(c.h||c.id)).join(' · ')}</p></div>`:'';
+      if(!(need&&conf>=need&&others.length)) return bbox;
+      if(k.rejectRequest&&k.rejectRequest.at) return `<div class="box"><h3>Slots are full</h3><p class="stg">Sending the polite no to ${others.length} creator${others.length>1?'s':''}…</p></div>`+bbox;
       return `<div class="box"><h3>Slots are full — ${conf} of ${need} confirmed</h3>`+
         `<p class="hint">${others.length} other${others.length>1?'s':''} filled the form but there is no slot for them. Send them the polite no so they are not left hanging.</p>`+
         `<p>${others.map(c=>esc(c.h||c.id)).join(' · ')}</p>`+
-        `<div class="acts"><button class="pri" data-act="rejall">Send the polite no to these ${others.length}</button></div></div>`;
+        `<div class="acts"><button class="pri" data-act="rejall">Send the polite no to these ${others.length}</button></div></div>`+bbox;
     })();
 }
 async function names(){if(!user?.profiles)return;const ids=[...new Set([...S.log.map(l=>l.by),...Object.values(S.all).map(k=>k.runBy),...Object.keys(S.people)].filter(Boolean))].filter(i=>!(i in S.names));if(!ids.length)return;
