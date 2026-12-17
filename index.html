@@ -932,6 +932,7 @@ function nextOf(id){
   if(!k.factsOK||!k.tplOK) return {who:nm(k.lead), what:'check the messages, then sign off'};
   if(!links.form) return {who:nm(k.runBy), what:'make the sign-up form and paste its link'};
   if(!links.tracker && !k.formAuto) return {who:nm(k.runBy), what:'link the responses sheet'};
+  if(!links.client) return {who:nm(k.runBy), what:'link the client sheet (Set up this campaign → Client sheet URL)'};
   if(ks!=='live') return {who:nm(k.runBy), what:'publish the kit — mark it live'};
   if(s.booked) return {who:nm(k.runBy), what:'put '+s.booked+' form answer'+(s.booked>1?'s':'')+' in the client sheet'};
   if(s.replied) return {who:nm(k.runBy), what:'send the form link to '+s.replied+' creator'+(s.replied>1?'s':'')};
